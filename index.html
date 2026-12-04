@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a5cff">
+<meta name="description" content="Детские задания и награды: копи баллы за дела, обменивай их на призы, а родители подтверждают выполнение.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%E2%AD%90%3C/text%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Задания и награды ⭐</title>
+<style>
+  /* ---------- База и палитра ---------- */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --primary: #6b4eff;
+    --primary-light: #9b7bff;
+    --primary-soft: #efeaff;
+    --mint: #12b981;
+    --mint-soft: #e2f9ef;
+    --amber: #f59e0b;
+    --amber-soft: #fff3d8;
+    --coral: #ef4444;
+    --coral-soft: #ffe9e9;
+    --ink: #262140;
+    --muted: #7a748f;
+    --line: #ece8f6;
+    --card: #ffffff;
+    --shadow-sm: 0 2px 10px rgba(64, 46, 128, 0.07);
+    --shadow: 0 12px 28px rgba(64, 46, 128, 0.10);
+    --nav-height: 74px;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Color Emoji", sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 480px at 110% -5%, #ffe4f3 0%, rgba(255, 228, 243, 0) 60%),
+      radial-gradient(800px 500px at -15% 5%, #e3edff 0%, rgba(227, 237, 255, 0) 60%),
+      linear-gradient(180deg, #faf8ff 0%, #f3f7ff 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.modal-open {
+    overflow: hidden;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  button {
+    font-family: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgba(107, 78, 255, 0.45);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Каркас ---------- */
+  .app {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(var(--nav-height) + 30px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .content {
+    min-height: 40vh;
+  }
+
+  /* ---------- Шапка: баланс и роли ---------- */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .balance-card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 28px;
+    padding: 18px 20px 16px;
+    color: #fff;
+    background: linear-gradient(135deg, #7a5cff 0%, #9d6bff 52%, #ff8fbe 130%);
+    box-shadow:
+      0 18px 34px -10px rgba(107, 78, 255, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  .balance-card::before,
+  .balance-card::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .balance-card::before {
+    width: 190px;
+    height: 190px;
+    top: -95px;
+    right: -55px;
+  }
+
+  .balance-card::after {
+    width: 120px;
+    height: 120px;
+    bottom: -70px;
+    left: -30px;
+    background: rgba(255, 255, 255, 0.10);
+  }
+
+  body.is-parent .balance-card {
+    background: linear-gradient(135deg, #2f2b55 0%, #4c3f9e 55%, #6b4eff 120%);
+    box-shadow:
+      0 18px 34px -10px rgba(47, 43, 85, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .balance-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .balance-label {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.92;
+  }
+
+  .pin-btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transition: background 0.2s ease, transform 0.12s ease;
+  }
+
+  .pin-btn:active {
+    transform: scale(0.95);
+    background: rgba(255, 255, 255, 0.26);
+  }
+
+  .balance-number {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 2px;
+    font-size: clamp(44px, 13vw, 56px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 6px 20px rgba(40, 20, 90, 0.2);
+  }
+
+  #balanceValue {
+    display: inline-block;
+  }
+
+  #balanceValue.bump {
+    animation: bump 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  }
+
+  @keyframes bump {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+
+  .balance-star {
+    font-size: 0.55em;
+    transform: translateY(-2px);
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.18));
+  }
+
+  .balance-hint {
+    position: relative;
+    z-index: 1;
+    margin: 6px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.9;
+  }
+
+  .role-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .role-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 48px;
+    padding: 7px 6px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
+  }
+
+  .role-btn:active {
+    transform: scale(0.98);
+  }
+
+  .role-icon {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .role-text {
+    font-size: 12.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .role-btn.active {
+    background: linear-gradient(135deg, var(--primary), #9b6bff);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(107, 78, 255, 0.28);
+  }
+
+  body.is-parent .role-btn.active {
+    background: linear-gradient(135deg, #33305a, #5b4cff);
+    box-shadow: 0 6px 14px rgba(47, 43, 85, 0.3);
+  }
+
+  /* ---------- Заголовки вкладок ---------- */
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 2px 2px 14px;
+  }
+
+  .panel-heading {
+    min-width: 0;
+  }
+
+  .panel-title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .panel-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* ---------- Кнопки ---------- */
+  .btn {
+    -webkit-appearance: none;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 46px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), #9b6bff);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(107, 78, 255, 0.3);
+  }
+
+  .btn-add {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1.5px solid #ded6ff;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--primary);
+    font-size: 13.5px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-add:active {
+    background: var(--primary-soft);
+  }
+
+  .btn-done {
+    width: 100%;
+    background: linear-gradient(135deg, #12b981, #3ddc97);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(18, 185, 129, 0.25);
+  }
+
+  .btn-approve {
+    width: 100%;
+    background: linear-gradient(135deg, #12b981, #3ddc97);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(18, 185, 129, 0.22);
+  }
+
+  .btn-reject {
+    width: 100%;
+    border: 1.5px solid #ffd3d4;
+    background: #fff;
+    color: #e5484d;
+  }
+
+  .btn-ghost {
+    border: 1.5px solid var(--line);
+    background: #f7f5fc;
+    color: #5b5473;
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, #f2545b, #ff7a5c);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(242, 84, 91, 0.25);
+  }
+
+  .btn-danger-soft {
+    border: 1.5px solid #ffd6d8;
+    background: #fff;
+    color: #e5484d;
+  }
+
+  .btn-wide {
+    width: 100%;
+  }
+
+  /* ---------- Задания ---------- */
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .task-card {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 24px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  body.is-parent .task-card {
+    padding-right: 40px;
+  }
+
+  .task-card[data-status="pending"] {
+    border-color: #ffe3ad;
+    background: linear-gradient(180deg, #fffdf5 0%, #ffffff 70%);
+    box-shadow: 0 12px 28px rgba(245, 158, 11, 0.13);
+  }
+
+  .task-card[data-status="done"] {
+    opacity: 0.74;
+  }
+
+  .task-card[data-status="done"] .task-title {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    text-decoration-color: rgba(112, 120, 138, 0.45);
+  }
+
+  .task-emoji {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    background: linear-gradient(160deg, #f6f2ff, #eef6ff);
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  .task-body {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .task-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.28;
+    overflow-wrap: anywhere;
+  }
+
+  .task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 7px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+
+  .badge-active {
+    background: var(--mint-soft);
+    color: #0b8f68;
+  }
+
+  .badge-pending {
+    background: var(--amber-soft);
+    color: #b9701a;
+  }
+
+  .badge-done {
+    background: #eef0f5;
+    color: #70788a;
+  }
+
+  .points {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .task-actions {
+    margin-top: 12px;
+  }
+
+  .task-actions-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .task-note {
+    margin: 10px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .icon-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f4f1fb;
+    color: #9a93b3;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.12s ease;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.9);
+    background: var(--coral-soft);
+    color: var(--coral);
+  }
+
+  .icon-btn::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border-radius: 50%;
+  }
+
+  /* ---------- Магазин ---------- */
+  .reward-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+  }
+
+  .reward-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 22px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+
+  .reward-emoji {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    font-size: 34px;
+    line-height: 1;
+    background: linear-gradient(160deg, #fff2d9, #ffe3ef);
+  }
+
+  .reward-card:nth-child(4n + 2) .reward-emoji {
+    background: linear-gradient(160deg, #e7f0ff, #e8e3ff);
+  }
+
+  .reward-card:nth-child(4n + 3) .reward-emoji {
+    background: linear-gradient(160deg, #e3fbef, #e6f7ff);
+  }
+
+  .reward-card:nth-child(4n + 4) .reward-emoji {
+    background: linear-gradient(160deg, #ffe9e4, #fff3d9);
+  }
+
+  .reward-title {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .reward-cost {
+    display: inline-flex;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    color: #b45309;
+    font-size: 13px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn-buy {
+    width: 100%;
+    min-height: 42px;
+    margin-top: auto;
+    padding: 0 10px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #ffb020, #ff8a3d);
+    color: #fff;
+    font-size: 14px;
+    box-shadow: 0 6px 14px rgba(255, 160, 32, 0.28);
+  }
+
+  .btn-buy:disabled {
+    background: #f2f0f8;
+    color: #7d7794;
+    box-shadow: none;
+    opacity: 1;
+  }
+
+  .short-hint {
+    min-height: 14px;
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  /* ---------- История ---------- */
+  .history-card {
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 24px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .history-item:last-child {
+    border-bottom: 0;
+  }
+
+  .history-emoji {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background: #f6f3ff;
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .history-body {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .history-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .history-time {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .history-points {
+    flex: 0 0 auto;
+    font-size: 15px;
+    font-weight: 900;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .history-points.plus {
+    color: #0b8f68;
+  }
+
+  .history-points.minus {
+    color: #e5484d;
+  }
+
+  .history-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .storage-note {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  /* ---------- Пустые состояния ---------- */
+  .empty {
+    padding: 38px 20px;
+    border: 1.5px dashed #ddd6f5;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.7);
+    text-align: center;
+  }
+
+  .empty-emoji {
+    font-size: 42px;
+    line-height: 1;
+  }
+
+  .empty-title {
+    margin: 10px 0 4px;
+    font-size: 16px;
+    font-weight: 900;
+  }
+
+  .empty-text {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  /* ---------- Нижняя навигация ---------- */
+  .tabbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    border-radius: 24px 24px 0 0;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 -8px 24px rgba(60, 44, 120, 0.08);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 54px;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .tab-icon-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .tab-icon {
+    font-size: 22px;
+    line-height: 1;
+    opacity: 0.72;
+    filter: grayscale(0.45);
+    transition: transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+  }
+
+  .tab-label {
+    max-width: 100%;
+    font-size: 11.5px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .tab.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .tab.active .tab-icon {
+    opacity: 1;
+    filter: none;
+    transform: translateY(-1px) scale(1.08);
+  }
+
+  body.is-parent .tab.active {
+    background: #ece9ff;
+    color: #4a3f8f;
+  }
+
+  .tab-badge {
+    position: absolute;
+    top: -6px;
+    right: -11px;
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #f2545b;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(242, 84, 91, 0.4);
+  }
+
+  /* ---------- Тост ---------- */
+  .toast {
+    position: fixed;
+    bottom: calc(var(--nav-height) + 22px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    z-index: 200;
+    max-width: calc(100% - 40px);
+    padding: 12px 18px;
+    border-radius: 18px;
+    background: rgba(37, 32, 58, 0.95);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(20, 10, 50, 0.3);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 16px);
+    transition: opacity 0.2s ease, transform 0.25s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* ---------- Модальные окна ---------- */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: rgba(30, 24, 54, 0.45);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 22px 20px calc(18px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    border-radius: 26px;
+    background: #fff;
+    box-shadow: 0 -10px 40px rgba(20, 10, 50, 0.22);
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+
+  .modal-overlay.open .modal-card {
+    transform: none;
+  }
+
+  .modal-emoji {
+    margin-bottom: 6px;
+    font-size: 40px;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .modal-title {
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .modal-sub {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .modal-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .field {
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  .field-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #5b5473;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 14px;
+    border: 1.5px solid #e6e1f2;
+    border-radius: 14px;
+    background: #faf9ff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .field-input::placeholder {
+    color: #b0aac4;
+  }
+
+  .field-input:focus {
+    border-color: #b9a5ff;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.12);
+  }
+
+  .field-input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .field-input[type="number"]::-webkit-outer-spin-button,
+  .field-input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .pin-input {
+    width: 100%;
+    min-height: 58px;
+    padding: 10px 14px 10px 0.4em;
+    border: 1.5px solid #e6e1f2;
+    border-radius: 16px;
+    background: #faf9ff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.4em;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .pin-input:focus {
+    border-color: #b9a5ff;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.12);
+  }
+
+  .pin-input::placeholder {
+    color: #b9b2cd;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .emoji-picker {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+
+  .emoji-option {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1.5px solid #ece8f7;
+    border-radius: 12px;
+    background: #faf9ff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+  }
+
+  .emoji-option:active {
+    transform: scale(0.92);
+  }
+
+  .emoji-option.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 3px rgba(107, 78, 255, 0.12);
+  }
+
+  .form-error {
+    margin: 0 0 6px;
+    color: #e5484d;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .modal-hint {
+    margin: 10px 0 0;
+    color: #a09ab8;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .shake {
+    animation: shake 0.4s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  /* ---------- Покупка ---------- */
+  .modal-card--celebrate {
+    max-width: 420px;
+    overflow: hidden;
+    border-radius: 30px;
+    background: linear-gradient(170deg, #ffffff 0%, #fff7fb 100%);
+    text-align: center;
+  }
+
+  .celebrate {
+    position: relative;
+  }
+
+  .celebrate > *:not(.celebrate-confetti) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .celebrate-confetti {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .celebrate-confetti span {
+    position: absolute;
+    font-size: 22px;
+    line-height: 1;
+    opacity: 0;
+    animation: floaty 2.4s ease-in-out infinite;
+  }
+
+  .celebrate-confetti span:nth-child(1) { top: 10%; left: 6%; animation-delay: 0s; }
+  .celebrate-confetti span:nth-child(2) { top: 8%; right: 8%; animation-delay: 0.25s; }
+  .celebrate-confetti span:nth-child(3) { bottom: 12%; left: 12%; animation-delay: 0.5s; }
+  .celebrate-confetti span:nth-child(4) { right: 10%; bottom: 16%; animation-delay: 0.15s; }
+  .celebrate-confetti span:nth-child(5) { top: 4%; left: 46%; animation-delay: 0.65s; }
+  .celebrate-confetti span:nth-child(6) { top: 2%; right: 30%; animation-delay: 0.8s; }
+
+  @keyframes floaty {
+    0% { opacity: 0; transform: translateY(8px) rotate(-8deg); }
+    30% { opacity: 0.95; }
+    60% { opacity: 0.8; transform: translateY(-10px) rotate(8deg); }
+    100% { opacity: 0; transform: translateY(-2px) rotate(-4deg); }
+  }
+
+  .celebrate-emoji {
+    margin: 6px 0 10px;
+    font-size: 64px;
+    line-height: 1;
+    animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  }
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+    to { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  .celebrate-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .celebrate-name {
+    margin: 6px 0 2px;
+    color: #7c3aed;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .celebrate-cost {
+    display: inline-block;
+    margin: 10px 0 4px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #fff1f4;
+    color: #e5484d;
+    font-size: 15px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .celebrate-note {
+    margin: 10px 0 18px;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  /* ---------- Адаптация ---------- */
+  @media (max-width: 359px) {
+    .app {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+
+    .panel-title {
+      font-size: 23px;
+    }
+
+    .role-text {
+      font-size: 11.5px;
+    }
+
+    .tab-label {
+      font-size: 10.5px;
+    }
+
+    .reward-grid {
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 10px;
+    }
+  }
+
+  @media (min-width: 420px) {
+    .task-actions-row {
+      flex-direction: row;
+    }
+
+    .task-actions-row .btn {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  @media (min-width: 520px) {
+    .app {
+      padding-top: 24px;
+    }
+
+    .panel-title {
+      font-size: 30px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="balance-card">
+        <div class="balance-top">
+          <span class="balance-label">Баллы</span>
+          <button class="pin-btn" id="pinBtn" type="button" data-action="change-pin" hidden>🔑 PIN</button>
+        </div>
+        <div class="balance-number">
+          <span id="balanceValue">0</span>
+          <span class="balance-star" aria-hidden="true">⭐</span>
+        </div>
+        <p class="balance-hint" id="balanceHint">Выполняй задания и копи баллы</p>
+      </div>
+
+      <div class="role-switch" role="group" aria-label="Режим приложения">
+        <button class="role-btn active" type="button" data-action="set-role" data-role="child" aria-pressed="true">
+          <span class="role-icon" aria-hidden="true">🧒</span>
+          <span class="role-text">Режим ребёнка</span>
+        </button>
+        <button class="role-btn" type="button" data-action="set-role" data-role="parent" aria-pressed="false">
+          <span class="role-icon" aria-hidden="true">👨‍👩‍👧</span>
+          <span class="role-text">Режим родителя</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="content"></main>
+
+    <nav class="tabbar" aria-label="Основная навигация">
+      <button class="tab active" type="button" data-action="switch-tab" data-tab="tasks" aria-current="page">
+        <span class="tab-icon-wrap">
+          <span class="tab-icon" aria-hidden="true">🗒️</span>
+          <span class="tab-badge" data-badge="tasks" hidden>0</span>
+        </span>
+        <span class="tab-label">Задания</span>
+      </button>
+      <button class="tab" type="button" data-action="switch-tab" data-tab="shop">
+        <span class="tab-icon-wrap">
+          <span class="tab-icon" aria-hidden="true">🎁</span>
+        </span>
+        <span class="tab-label">Магазин наград</span>
+      </button>
+      <button class="tab" type="button" data-action="switch-tab" data-tab="history">
+        <span class="tab-icon-wrap">
+          <span class="tab-icon" aria-hidden="true">📜</span>
+        </span>
+        <span class="tab-label">История</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     Константы и вспомогательные функции
+     ========================================================= */
+
+  var STORAGE_KEY = 'kids-rewards-app-v1';
+  var DEFAULT_PIN = '1234';
+  var MAX_POINTS = 999;
+  var MIN_POINTS = 1;
+
+  var TASK_EMOJIS = ['🧸', '📚', '🛏️', '🧹', '🍽️', '🦷', '🚿', '🎒', '🐕', '🌱', '🏃', '🎨'];
+  var REWARD_EMOJIS = ['🍿', '🍦', '🎮', '🎬', '🍕', '🎠', '🚲', '🧁', '🏊', '📱', '🎁', '🍫'];
+
+  var uidCounter = 0;
+
+  function uid() {
+    uidCounter += 1;
+    return Date.now().toString(36) + '-' + uidCounter + '-' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function clampInt(value, min, max, fallback) {
+    var num = Number(value);
+    if (!isFinite(num)) return fallback;
+    return Math.min(max, Math.max(min, Math.round(num)));
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      if (ch === '&') return '&amp;';
+      if (ch === '<') return '&lt;';
+      if (ch === '>') return '&gt;';
+      if (ch === '"') return '&quot;';
+      return '&#39;';
+    });
+  }
+
+  function isEmoji(value) {
+    return typeof value === 'string' && value.length > 0 && value.length <= 16;
+  }
+
+  /* =========================================================
+     Данные: демо-состояние, нормализация, localStorage
+     ========================================================= */
+
+  function demoState() {
+    return {
+      balance: 0,
+      tasks: [
+        { id: uid(), title: 'Убрать игрушки', emoji: '🧸', points: 10, status: 'active' },
+        { id: uid(), title: 'Сделать уроки', emoji: '📚', points: 20, status: 'active' },
+        { id: uid(), title: 'Заправить кровать', emoji: '🛏️', points: 5, status: 'active' },
+        { id: uid(), title: 'Помыть посуду', emoji: '🍽️', points: 15, status: 'active' },
+        { id: uid(), title: 'Почистить зубы', emoji: '🦷', points: 5, status: 'active' }
+      ],
+      rewards: [
+        { id: uid(), title: '30 минут мультфильмов', emoji: '🍿', cost: 30 },
+        { id: uid(), title: 'Мороженое', emoji: '🍦', cost: 50 },
+        { id: uid(), title: 'Час видеоигр', emoji: '🎮', cost: 80 },
+        { id: uid(), title: 'Поход в парк аттракционов', emoji: '🎡', cost: 150 }
+      ],
+      history: [],
+      pin: DEFAULT_PIN
+    };
+  }
+
+  function normalizeTask(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 60) : '';
+    if (!title) return null;
+    var status = (raw.status === 'pending' || raw.status === 'done') ? raw.status : 'active';
+    return {
+      id: typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 60) : uid(),
+      title: title,
+      emoji: isEmoji(raw.emoji) ? raw.emoji : '⭐',
+      points: clampInt(raw.points, MIN_POINTS, MAX_POINTS, 10),
+      status: status
+    };
+  }
+
+  function normalizeReward(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 60) : '';
+    if (!title) return null;
+    return {
+      id: typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 60) : uid(),
+      title: title,
+      emoji: isEmoji(raw.emoji) ? raw.emoji : '🎁',
+      cost: clampInt(raw.cost, MIN_POINTS, MAX_POINTS, 30)
+    };
+  }
+
+  function normalizeHistoryEntry(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 60) : '';
+    if (!title) return null;
+    var type = raw.type === 'spend' ? 'spend' : 'earn';
+    var ts = Number(raw.ts);
+    if (!isFinite(ts) || ts <= 0) ts = Date.now();
+    return {
+      id: typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 60) : uid(),
+      type: type,
+      title: title,
+      emoji: isEmoji(raw.emoji) ? raw.emoji : (type === 'spend' ? '🎁' : '⭐'),
+      points: clampInt(raw.points, MIN_POINTS, MAX_POINTS, 1),
+      ts: ts
+    };
+  }
+
+  var storageWarningShown = false;
+
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return demoState();
+
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return demoState();
+
+      var tasks = Array.isArray(data.tasks) ? data.tasks.map(normalizeTask).filter(Boolean) : null;
+      var rewards = Array.isArray(data.rewards) ? data.rewards.map(normalizeReward).filter(Boolean) : null;
+      var history = Array.isArray(data.history) ? data.history.map(normalizeHistoryEntry).filter(Boolean) : [];
+      var fallback = demoState();
+
+      return {
+        balance: clampInt(data.balance, 0, 99999999, 0),
+        tasks: tasks === null ? fallback.tasks : tasks,
+        rewards: rewards === null ? fallback.rewards : rewards,
+        history: history,
+        pin: (typeof data.pin === 'string' && /^\d{4}$/.test(data.pin)) ? data.pin : DEFAULT_PIN
+      };
+    } catch (error) {
+      console.warn('Не удалось прочитать сохранённые данные:', error);
+      return demoState();
+    }
+  }
+
+  function saveState() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+      console.warn('Не удалось сохранить данные:', error);
+      if (!storageWarningShown) {
+        storageWarningShown = true;
+        showToast('Не удалось сохранить данные на этом устройстве 😕');
+      }
+    }
+  }
+
+  /* =========================================================
+     Состояние приложения и ссылки на DOM
+     ========================================================= */
+
+  var state = loadState();
+  var role = 'child';        // 'child' | 'parent'
+  var activeTab = 'tasks';   // 'tasks' | 'shop' | 'history'
+  var lastBalance = state.balance;
+
+  var contentEl = document.getElementById('content');
+  var balanceValueEl = document.getElementById('balanceValue');
+  var balanceHintEl = document.getElementById('balanceHint');
+  var pinBtn = document.getElementById('pinBtn');
+  var tasksBadge = document.querySelector('[data-badge="tasks"]');
+  var roleButtons = Array.prototype.slice.call(document.querySelectorAll('.role-btn'));
+  var tabButtons = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var modalRoot = document.getElementById('modalRoot');
+  var toastEl = document.getElementById('toast');
+
+  var toastTimer = 0;
+
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      toastEl.classList.remove('show');
+    }, 2800);
+  }
+
+  /* =========================================================
+     Рендеринг
+     ========================================================= */
+
+  function taskRank(status) {
+    if (role === 'parent') {
+      if (status === 'pending') return 0;
+      if (status === 'active') return 1;
+      return 2;
+    }
+    if (status === 'active') return 0;
+    if (status === 'pending') return 1;
+    return 2;
+  }
+
+  function emptyState(emoji, title, text) {
+    return '' +
+      '<div class="empty">' +
+        '<div class="empty-emoji" aria-hidden="true">' + emoji + '</div>' +
+        '<p class="empty-title">' + escapeHtml(title) + '</p>' +
+        '<p class="empty-text">' + escapeHtml(text) + '</p>' +
+      '</div>';
+  }
+
+  function taskCard(task) {
+    var badges = {
+      active: '<span class="badge badge-active">Активно</span>',
+      pending: '<span class="badge badge-pending">На проверке</span>',
+      done: '<span class="badge badge-done">Выполнено</span>'
+    };
+
+    var actions = '';
+
+    if (task.status === 'active') {
+      actions = role === 'child'
+        ? '<button class="btn btn-done" type="button" data-action="task-done" data-id="' + task.id + '">Выполнено! <span aria-hidden="true">✅</span></button>'
+        : '<p class="task-note">Ждёт, когда ребёнок отметит выполнение.</p>';
+    } else if (task.status === 'pending') {
+      actions = role === 'parent'
+        ? '<div class="task-actions-row">' +
+            '<button class="btn btn-approve" type="button" data-action="task-approve" data-id="' + task.id + '">Подтвердить</button>' +
+            '<button class="btn btn-reject" type="button" data-action="task-reject" data-id="' + task.id + '">Отклонить</button>' +
+          '</div>'
+        : '<p class="task-note">Ждёт проверки родителями ⏳</p>';
+    } else {
+      actions = role === 'parent'
+        ? '<button class="btn btn-ghost" type="button" data-action="task-reopen" data-id="' + task.id + '">↩ Вернуть в активные</button>'
+        : '<p class="task-note">Задание выполнено, баллы начислены 🎉</p>';
+    }
+
+    var deleteButton = role === 'parent'
+      ? '<button class="icon-btn" type="button" data-action="delete-task" data-id="' + task.id + '" aria-label="Удалить задание «' + escapeHtml(task.title) + '»">✕</button>'
+      : '';
+
+    return '' +
+      '<article class="task-card" data-status="' + task.status + '">' +
+        deleteButton +
+        '<div class="task-emoji" aria-hidden="true">' + escapeHtml(task.emoji) + '</div>' +
+        '<div class="task-body">' +
+          '<h2 class="task-title">' + escapeHtml(task.title) + '</h2>' +
+          '<div class="task-meta">' +
+            (badges[task.status] || badges.active) +
+            '<span class="points">+' + task.points + ' ⭐</span>' +
+          '</div>' +
+          '<div class="task-actions">' + actions + '</div>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function renderTasks() {
+    var sorted = state.tasks
+      .map(function (task, index) { return { task: task, index: index }; })
+      .sort(function (a, b) {
+        return (taskRank(a.task.status) - taskRank(b.task.status)) || (a.index - b.index);
+      })
+      .map(function (entry) { return entry.task; });
+
+    var pendingCount = state.tasks.filter(function (task) { return task.status === 'pending'; }).length;
+
+    var subtitle;
+    if (pendingCount > 0) {
+      subtitle = 'На проверке: ' + pendingCount;
+    } else {
+      subtitle = 'Заданий: ' + state.tasks.length;
+    }
+
+    var addButton = role === 'parent'
+      ? '<button class="btn btn-add" type="button" data-action="add-task">＋ Добавить задание</button>'
+      : '';
+
+    var list;
+    if (sorted.length) {
+      list = '<div class="task-list">' + sorted.map(taskCard).join('') + '</div>';
+    } else {
+      list = emptyState(
+        '🗒️',
+        'Пока нет заданий',
+        role === 'parent'
+          ? 'Нажми «＋ Добавить задание», чтобы создать первое дело.'
+          : 'Попроси родителей добавить задания — и они появятся здесь.'
+      );
+    }
+
+    contentEl.innerHTML = '' +
+      '<div class="panel-head">' +
+        '<div class="panel-heading">' +
+          '<h1 class="panel-title">Задания</h1>' +
+          '<p class="panel-sub">' + escapeHtml(subtitle) + '</p>' +
+        '</div>' +
+        addButton +
+      '</div>' +
+      list;
+  }
+
+  function rewardCard(reward) {
+    var affordable = state.balance >= reward.cost;
+    var shortfall = reward.cost - state.balance;
+
+    var deleteButton = role === 'parent'
+      ? '<button class="icon-btn" type="button" data-action="delete-reward" data-id="' + reward.id + '" aria-label="Удалить награду «' + escapeHtml(reward.title) + '»">✕</button>'
+      : '';
+
+    var hint = affordable
+      ? '<p class="short-hint"></p>'
+      : '<p class="short-hint">Не хватает ' + shortfall + ' ⭐</p>';
+
+    return '' +
+      '<article class="reward-card">' +
+        deleteButton +
+        '<div class="reward-emoji" aria-hidden="true">' + escapeHtml(reward.emoji) + '</div>' +
+        '<h3 class="reward-title">' + escapeHtml(reward.title) + '</h3>' +
+        '<div class="reward-cost">' + reward.cost + ' ⭐</div>' +
+        '<button class="btn btn-buy" type="button" data-action="redeem" data-id="' + reward.id + '"' +
+          (affordable ? '' : ' disabled') + '>Обменять</button>' +
+        hint +
+      '</article>';
+  }
+
+  function renderShop() {
+    var addButton = role === 'parent'
+      ? '<button class="btn btn-add" type="button" data-action="add-reward">＋ Добавить награду</button>'
+      : '';
+
+    var grid;
+    if (state.rewards.length) {
+      grid = '<div class="reward-grid">' + state.rewards.map(rewardCard).join('') + '</div>';
+    } else {
+      grid = emptyState(
+        '🎁',
+        'Пока нет наград',
+        role === 'parent'
+          ? 'Добавь приз, который ребёнок захочет купить за баллы.'
+          : 'Попроси родителей добавить награды — и магазин оживёт.'
+      );
+    }
+
+    contentEl.innerHTML = '' +
+      '<div class="panel-head">' +
+        '<div class="panel-heading">' +
+          '<h1 class="panel-title">Магазин наград</h1>' +
+          '<p class="panel-sub">Наград: ' + state.rewards.length + '</p>' +
+        '</div>' +
+        addButton +
+      '</div>' +
+      grid;
+  }
+
+  var historyDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  });
+  var historyTimeFormatter = new Intl.DateTimeFormat('ru-RU', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+  function formatTimestamp(ts) {
+    var date = new Date(ts);
+    if (!isFinite(date.getTime())) date = new Date();
+    return historyDateFormatter.format(date) + ', ' + historyTimeFormatter.format(date);
+  }
+
+  function historyRow(entry) {
+    var isEarn = entry.type === 'earn';
+    var sign = isEarn ? '+' : '−';
+
+    return '' +
+      '<div class="history-item">' +
+        '<div class="history-emoji" aria-hidden="true">' + escapeHtml(entry.emoji) + '</div>' +
+        '<div class="history-body">' +
+          '<div class="history-title">' + escapeHtml(entry.title) + '</div>' +
+          '<div class="history-time">' + escapeHtml(formatTimestamp(entry.ts)) + '</div>' +
+        '</div>' +
+        '<div class="history-points ' + (isEarn ? 'plus' : 'minus') + '">' + sign + entry.points + ' ⭐</div>' +
+      '</div>';
+  }
+
+  function renderHistory() {
+    var body;
+    if (state.history.length) {
+      body = '<div class="history-card">' + state.history.map(historyRow).join('') + '</div>';
+    } else {
+      body = emptyState(
+        '📜',
+        'История пока пуста',
+        role === 'parent'
+          ? 'Подтверди выполненное задание или обменяй награду — записи появятся здесь.'
+          : 'Выполни задание, и здесь появятся твои первые баллы.'
+      );
+    }
+
+    var actions = '';
+    if (role === 'parent') {
+      actions = '' +
+        '<div class="history-actions">' +
+          '<button class="btn btn-danger-soft" type="button" data-action="clear-history">🧹 Очистить историю</button>' +
+          '<button class="btn btn-danger" type="button" data-action="reset-demo">🔄 Сбросить данные до демо-версии</button>' +
+        '</div>' +
+        '<p class="storage-note">Все данные хранятся только в этом браузере на этом устройстве.</p>';
+    }
+
+    contentEl.innerHTML = '' +
+      '<div class="panel-head">' +
+        '<div class="panel-heading">' +
+          '<h1 class="panel-title">История</h1>' +
+          '<p class="panel-sub">Записей: ' + state.history.length + '</p>' +
+        '</div>' +
+      '</div>' +
+      body +
+      actions;
+  }
+
+  function render() {
+    document.body.classList.toggle('is-parent', role === 'parent');
+
+    balanceValueEl.textContent = String(state.balance);
+    if (state.balance !== lastBalance) {
+      balanceValueEl.classList.remove('bump');
+      void balanceValueEl.offsetWidth;
+      balanceValueEl.classList.add('bump');
+      lastBalance = state.balance;
+    }
+
+    balanceHintEl.textContent = role === 'parent'
+      ? 'Проверяй задания и начисляй баллы'
+      : 'Выполняй задания и копи баллы';
+
+    pinBtn.hidden = role !== 'parent';
+
+    roleButtons.forEach(function (button) {
+      var isActive = button.dataset.role === role;
+      button.classList.toggle('active', isActive);
+      button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+
+    tabButtons.forEach(function (button) {
+      var isActive = button.dataset.tab === activeTab;
+      button.classList.toggle('active', isActive);
+      if (isActive) {
+        button.setAttribute('aria-current', 'page');
+      } else {
+        button.removeAttribute('aria-current');
+      }
+    });
+
+    var pendingCount = state.tasks.filter(function (task) { return task.status === 'pending'; }).length;
+    if (role === 'parent' && pendingCount > 0) {
+      tasksBadge.textContent = String(pendingCount);
+      tasksBadge.hidden = false;
+    } else {
+      tasksBadge.hidden = true;
+    }
+
+    if (activeTab === 'tasks') {
+      renderTasks();
+    } else if (activeTab === 'shop') {
+      renderShop();
+    } else {
+      renderHistory();
+    }
+  }
+
+  /* =========================================================
+     Модальные окна
+     ========================================================= */
+
+  var activeModal = null;
+
+  function openModal(contentHtml, options) {
+    var opts = options || {};
+    var dismissible = opts.dismissible !== false;
+    var onDismiss = typeof opts.onDismiss === 'function' ? opts.onDismiss : null;
+    var cardClass = opts.cardClass || '';
+
+    closeModal(true);
+    window.clearTimeout(toastTimer);
+    toastEl.classList.remove('show');
+
+    var overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.innerHTML = '<div class="modal-card ' + cardClass + '">' + contentHtml + '</div>';
+
+    modalRoot.appendChild(overlay);
+    document.body.classList.add('modal-open');
+
+    activeModal = {
+      overlay: overlay,
+      dismissible: dismissible,
+      onDismiss: onDismiss
+    };
+
+    if (dismissible) {
+      overlay.addEventListener('click', function (event) {
+        if (event.target === overlay) closeModal();
+      });
+    }
+
+    window.requestAnimationFrame(function () {
+      overlay.classList.add('open');
+    });
+
+    return overlay;
+  }
+
+  function closeModal(silent) {
+    var entry = activeModal;
+    if (!entry) return;
+    activeModal = null;
+
+    document.body.classList.remove('modal-open');
+    entry.overlay.classList.remove('open');
+
+    window.setTimeout(function () {
+      if (entry.overlay.parentNode) entry.overlay.parentNode.removeChild(entry.overlay);
+    }, 240);
+
+    if (!silent && entry.onDismiss) {
+      entry.onDismiss();
+    }
+  }
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && activeModal && activeModal.dismissible) {
+      closeModal();
+    }
+  });
+
+  /* ---------- PIN ---------- */
+
+  function openPinModal() {
+    var overlay = openModal(
+      '<form class="modal-form" novalidate>' +
+        '<div class="modal-emoji" aria-hidden="true">🔐</div>' +
+        '<h2 class="modal-title">Режим родителя</h2>' +
+        '<p class="modal-sub">Введи PIN-код, чтобы проверять задания и начислять баллы</p>' +
+        '<input class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN-код" placeholder="4 цифры">' +
+        '<p class="form-error" hidden>Неверный PIN. Попробуй ещё раз.</p>' +
+        '<div class="modal-actions">' +
+          '<button class="btn btn-ghost" type="button" data-cancel>Отмена</button>' +
+          '<button class="btn btn-primary" type="submit">Войти</button>' +
+        '</div>' +
+      '</form>'
+    );
+
+    var form = overlay.querySelector('form');
+    var input = overlay.querySelector('.pin-input');
+    var errorEl = overlay.querySelector('.form-error');
+
+    window.setTimeout(function () {
+      input.focus({ preventScroll: true });
+    }, 50);
+
+    input.addEventListener('input', function () {
+      input.value = input.value.replace(/\D/g, '').slice(0, 4);
+      errorEl.hidden = true;
+    });
+
+    overlay.querySelector('[data-cancel]').addEventListener('click', function () {
+      closeModal();
+    });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      if (input.value === state.pin) {
+        closeModal(true);
+        setRole('parent');
+        return;
+      }
+
+      errorEl.hidden = false;
+      input.value = '';
+      var card = overlay.querySelector('.modal-card');
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+      input.focus({ preventScroll: true });
+    });
+  }
+
+  function openChangePinModal() {
+    if (role !== 'parent') return;
+
+    var overlay = openModal(
+      '<form class="modal-form" novalidate>' +
+        '<div class="modal-emoji" aria-hidden="true">🔑</div>' +
+        '<h2 class="modal-title">Новый PIN-код</h2>' +
+        '<p class="modal-sub">Придумай 4 цифры. Запомни их — PIN понадобится для входа в режим родителя.</p>' +
+        '<input class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Новый PIN-код" placeholder="4 цифры">' +
+        '<p class="form-error" hidden>Нужно ровно 4 цифры</p>' +
+        '<div class="modal-actions">' +
+          '<button class="btn btn-ghost" type="button" data-cancel>Отмена</button>' +
+          '<button class="btn btn-primary" type="submit">Сохранить</button>' +
+        '</div>' +
+      '</form>'
+    );
+
+    var form = overlay.querySelector('form');
+    var input = overlay.querySelector('.pin-input');
+    var errorEl = overlay.querySelector('.form-error');
+
+    window.setTimeout(function () {
+      input.focus({ preventScroll: true });
+    }, 50);
+
+    input.addEventListener('input', function () {
+      input.value = input.value.replace(/\D/g, '').slice(0, 4);
+      errorEl.hidden = true;
+    });
+
+    overlay.querySelector('[data-cancel]').addEventListener('click', function () {
+      closeModal();
+    });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      if (!/^\d{4}$/.test(input.value)) {
+        errorEl.hidden = false;
+        input.focus({ preventScroll: true });
+        return;
+      }
+
+      state.pin = input.value;
+      saveState();
+      closeModal();
+      showToast('PIN-код обновлён 🔑');
+    });
+  }
+
+  /* ---------- Формы заданий и наград ---------- */
+
+  function buildEmojiPicker(emojis, selected) {
+    return emojis.map(function (emoji, index) {
+      var isSelected = emoji === selected;
+      return '<button class="emoji-option' + (isSelected ? ' selected' : '') + '" type="button" data-emoji="' + emoji + '" aria-pressed="' + (isSelected ? 'true' : 'false') + '">' + emoji + '</button>';
+    }).join('');
+  }
+
+  function bindEmojiPicker(overlay, initial) {
+    var chosen = initial;
+    var picker = overlay.querySelector('.emoji-picker');
+
+    picker.addEventListener('click', function (event) {
+      var button = event.target.closest('.emoji-option');
+      if (!button) return;
+      chosen = button.dataset.emoji;
+      Array.prototype.forEach.call(picker.querySelectorAll('.emoji-option'), function (option) {
+        var isSelected = option === button;
+        option.classList.toggle('selected', isSelected);
+        option.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      });
+    });
+
+    return function getChosen() {
+      return chosen;
+    };
+  }
+
+  function openTaskForm() {
+    if (role !== 'parent') return;
+
+    var initialEmoji = TASK_EMOJIS[0];
+
+    var overlay = openModal(
+      '<form class="modal-form" novalidate>' +
+        '<h2 class="modal-title">Новое задание</h2>' +
+        '<p class="modal-sub">Что нужно сделать ребёнку?</p>' +
+        '<label class="field">' +
+          '<span class="field-label">Название</span>' +
+          '<input class="field-input" type="text" name="title" maxlength="60" placeholder="Например, полить цветы" required>' +
+        '</label>' +
+        '<div class="field">' +
+          '<span class="field-label">Эмодзи</span>' +
+          '<div class="emoji-picker" role="group" aria-label="Выбор эмодзи">' + buildEmojiPicker(TASK_EMOJIS, initialEmoji) + '</div>' +
+        '</div>' +
+        '<label class="field">' +
+          '<span class="field-label">Баллы за выполнение</span>' +
+          '<input class="field-input" type="number" name="points" inputmode="numeric" min="1" max="999" step="1" value="10" required>' +
+        '</label>' +
+        '<p class="form-error" hidden></p>' +
+        '<div class="modal-actions">' +
+          '<button class="btn btn-ghost" type="button" data-cancel>Отмена</button>' +
+          '<button class="btn btn-primary" type="submit">Добавить</button>' +
+        '</div>' +
+      '</form>'
+    );
+
+    var form = overlay.querySelector('form');
+    var titleInput = form.elements.namedItem('title');
+    var pointsInput = form.elements.namedItem('points');
+    var errorEl = overlay.querySelector('.form-error');
+    var getChosenEmoji = bindEmojiPicker(overlay, initialEmoji);
+
+    overlay.querySelector('[data-cancel]').addEventListener('click', function () {
+      closeModal();
+    });
+
+    [titleInput, pointsInput].forEach(function (input) {
+      input.addEventListener('input', function () {
+        errorEl.hidden = true;
+      });
+    });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      var title = titleInput.value.trim();
+      var points = Number(pointsInput.value);
+
+      if (!title) {
+        errorEl.textContent = 'Введи название задания';
+        errorEl.hidden = false;
+        titleInput.focus({ preventScroll: true });
+        return;
+      }
+
+      if (!isFinite(points) || Math.round(points) !== points || points < MIN_POINTS || points > MAX_POINTS) {
+        errorEl.textContent = 'Баллы — целое число от 1 до 999';
+        errorEl.hidden = false;
+        pointsInput.focus({ preventScroll: true });
+        return;
+      }
+
+      state.tasks.push({
+        id: uid(),
+        title: title.slice(0, 60),
+        emoji: getChosenEmoji(),
+        points: Math.round(points),
+        status: 'active'
+      });
+
+      saveState();
+      closeModal();
+      render();
+      showToast('Задание добавлено ✨');
+    });
+  }
+
+  function openRewardForm() {
+    if (role !== 'parent') return;
+
+    var initialEmoji = REWARD_EMOJIS[0];
+
+    var overlay = openModal(
+      '<form class="modal-form" novalidate>' +
+        '<h2 class="modal-title">Новая награда</h2>' +
+        '<p class="modal-sub">Что можно купить за баллы?</p>' +
+        '<label class="field">' +
+          '<span class="field-label">Название</span>' +
+          '<input class="field-input" type="text" name="title" maxlength="60" placeholder="Например, поход в кино" required>' +
+        '</label>' +
+        '<div class="field">' +
+          '<span class="field-label">Эмодзи</span>' +
+          '<div class="emoji-picker" role="group" aria-label="Выбор эмодзи">' + buildEmojiPicker(REWARD_EMOJIS, initialEmoji) + '</div>' +
+        '</div>' +
+        '<label class="field">' +
+          '<span class="field-label">Цена в баллах</span>' +
+          '<input class="field-input" type="number" name="cost" inputmode="numeric" min="1" max="999" step="1" value="30" required>' +
+        '</label>' +
+        '<p class="form-error" hidden></p>' +
+        '<div class="modal-actions">' +
+          '<button class="btn btn-ghost" type="button" data-cancel>Отмена</button>' +
+          '<button class="btn btn-primary" type="submit">Добавить</button>' +
+        '</div>' +
+      '</form>'
+    );
+
+    var form = overlay.querySelector('form');
+    var titleInput = form.elements.namedItem('title');
+    var costInput = form.elements.namedItem('cost');
+    var errorEl = overlay.querySelector('.form-error');
+    var getChosenEmoji = bindEmojiPicker(overlay, initialEmoji);
+
+    overlay.querySelector('[data-cancel]').addEventListener('click', function () {
+      closeModal();
+    });
+
+    [titleInput, costInput].forEach(function (input) {
+      input.addEventListener('input', function () {
+        errorEl.hidden = true;
+      });
+    });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      var title = titleInput.value.trim();
+      var cost = Number(costInput.value);
+
+      if (!title) {
+        errorEl.textContent = 'Введи название награды';
+        errorEl.hidden = false;
+        titleInput.focus({ preventScroll: true });
+        return;
+      }
+
+      if (!isFinite(cost) || Math.round(cost) !== cost || cost < MIN_POINTS || cost > MAX_POINTS) {
+        errorEl.textContent = 'Цена — целое число от 1 до 999';
+        errorEl.hidden = false;
+        costInput.focus({ preventScroll: true });
+        return;
+      }
+
+      state.rewards.push({
+        id: uid(),
+        title: title.slice(0, 60),
+        emoji: getChosenEmoji(),
+        cost: Math.round(cost)
+      });
+
+      saveState();
+      closeModal();
+      render();
+      showToast('Награда добавлена 🎁');
+    });
+  }
+
+  /* ---------- Подтверждения и покупка ---------- */
+
+  function showConfirm(options) {
+    var emoji = options.emoji || '🤔';
+    var title = options.title || 'Подтвердить действие?';
+    var message = options.message || '';
+    var confirmText = options.confirmText || 'Подтвердить';
+    var danger = options.danger !== false;
+
+    return new Promise(function (resolve) {
+      var settled = false;
+
+      function finish(value) {
+        if (settled) return;
+        settled = true;
+        closeModal(true);
+        resolve(value);
+      }
+
+      var overlay = openModal(
+        '<div class="modal-emoji" aria-hidden="true">' + emoji + '</div>' +
+        '<h2 class="modal-title">' + escapeHtml(title) + '</h2>' +
+        '<p class="modal-sub">' + escapeHtml(message) + '</p>' +
+        '<div class="modal-actions">' +
+          '<button class="btn btn-ghost" type="button" data-confirm-cancel>Отмена</button>' +
+          '<button class="btn ' + (danger ? 'btn-danger' : 'btn-primary') + '" type="button" data-confirm-ok>' + escapeHtml(confirmText) + '</button>' +
+        '</div>',
+        { onDismiss: function () { finish(false); } }
+      );
+
+      overlay.querySelector('[data-confirm-cancel]').addEventListener('click', function () {
+        finish(false);
+      });
+
+      overlay.querySelector('[data-confirm-ok]').addEventListener('click', function () {
+        finish(true);
+      });
+    });
+  }
+
+  function showCelebration(reward) {
+    var overlay = openModal(
+      '<div class="celebrate">' +
+        '<div class="celebrate-confetti" aria-hidden="true">' +
+          '<span>🎉</span><span>✨</span><span>🎊</span><span>⭐</span><span>🎈</span><span>💫</span>' +
+        '</div>' +
+        '<div class="celebrate-emoji" aria-hidden="true">' + escapeHtml(reward.emoji) + '</div>' +
+        '<h2 class="celebrate-title">Ура! Награда твоя!</h2>' +
+        '<p class="celebrate-name">' + escapeHtml(reward.title) + '</p>' +
+        '<div class="celebrate-cost">−' + reward.cost + ' ⭐</div>' +
+        '<p class="celebrate-note">Покажи этот экран родителю — он выдаст приз 🎁</p>' +
+        '<button class="btn btn-primary btn-wide" type="button" data-celebrate-close>Супер!</button>' +
+      '</div>',
+      { cardClass: 'modal-card--celebrate' }
+    );
+
+    overlay.querySelector('[data-celebrate-close]').addEventListener('click', function () {
+      closeModal();
+    });
+  }
+
+  /* =========================================================
+     Действия с данными
+     ========================================================= */
+
+  function setRole(nextRole) {
+    role = nextRole;
+    render();
+    showToast(nextRole === 'parent' ? 'Режим родителя включён 👨‍👩‍👧' : 'Режим ребёнка включён 🧒');
+  }
+
+  function markTaskDone(id) {
+    var task = state.tasks.find(function (item) { return item.id === id; });
+    if (!task || task.status !== 'active') return;
+
+    task.status = 'pending';
+    saveState();
+    render();
+    showToast('Отправлено на проверку родителям ⏳');
+  }
+
+  function approveTask(id) {
+    var task = state.tasks.find(function (item) { return item.id === id; });
+    if (!task || task.status !== 'pending') return;
+
+    task.status = 'done';
+    state.balance += task.points;
+    state.history.unshift({
+      id: uid(),
+      type: 'earn',
+      title: task.title,
+      emoji: task.emoji,
+      points: task.points,
+      ts: Date.now()
+    });
+
+    saveState();
+    render();
+    showToast('+' + task.points + ' ⭐ за «' + task.title + '»');
+  }
+
+  function rejectTask(id) {
+    var task = state.tasks.find(function (item) { return item.id === id; });
+    if (!task || task.status !== 'pending') return;
+
+    task.status = 'active';
+    saveState();
+    render();
+    showToast('Задание вернулось в работу ↩️');
+  }
+
+  function reopenTask(id) {
+    var task = state.tasks.find(function (item) { return item.id === id; });
+    if (!task || task.status !== 'done') return;
+
+    task.status = 'active';
+    saveState();
+    render();
+    showToast('Задание снова активное 🔁');
+  }
+
+  function deleteTask(id) {
+    var task = state.tasks.find(function (item) { return item.id === id; });
+    if (!task) return Promise.resolve();
+
+    return showConfirm({
+      emoji: '🗑️',
+      title: 'Удалить задание?',
+      message: '«' + task.title + '» исчезнет из списка. Начисленные баллы и история останутся.',
+      confirmText: 'Удалить'
+    }).then(function (confirmed) {
+      if (!confirmed) return;
+      state.tasks = state.tasks.filter(function (item) { return item.id !== id; });
+      saveState();
+      render();
+      showToast('Задание удалено 🗑️');
+    });
+  }
+
+  function redeemReward(id) {
+    var reward = state.rewards.find(function (item) { return item.id === id; });
+    if (!reward) return;
+
+    if (state.balance < reward.cost) {
+      showToast('Не хватает баллов ⭐');
+      return;
+    }
+
+    state.balance -= reward.cost;
+    state.history.unshift({
+      id: uid(),
+      type: 'spend',
+      title: reward.title,
+      emoji: reward.emoji,
+      points: reward.cost,
+      ts: Date.now()
+    });
+
+    saveState();
+    render();
+    showCelebration(reward);
+  }
+
+  function deleteReward(id) {
+    var reward = state.rewards.find(function (item) { return item.id === id; });
+    if (!reward) return Promise.resolve();
+
+    return showConfirm({
+      emoji: '🎁',
+      title: 'Удалить награду?',
+      message: '«' + reward.title + '» пропадёт из магазина. Уже купленные награды останутся в истории.',
+      confirmText: 'Удалить'
+    }).then(function (confirmed) {
+      if (!confirmed) return;
+      state.rewards = state.rewards.filter(function (item) { return item.id !== id; });
+      saveState();
+      render();
+      showToast('Награда удалена 🎁');
+    });
+  }
+
+  function clearHistory() {
+    if (!state.history.length) {
+      showToast('История уже пуста 📭');
+      return Promise.resolve();
+    }
+
+    return showConfirm({
+      emoji: '🧹',
+      title: 'Очистить историю?',
+      message: 'Все записи о начислениях и покупках исчезнут. Баланс, задания и награды останутся на месте.',
+      confirmText: 'Очистить'
+    }).then(function (confirmed) {
+      if (!confirmed) return;
+      state.history = [];
+      saveState();
+      render();
+      showToast('История очищена 🧹');
+    });
+  }
+
+  function resetDemo() {
+    return showConfirm({
+      emoji: '🔄',
+      title: 'Сбросить всё до демо-версии?',
+      message: 'Вернутся демонстрационные задания и награды, баланс обнулится, история очистится. PIN-код останется прежним.',
+      confirmText: 'Сбросить'
+    }).then(function (confirmed) {
+      if (!confirmed) return;
+      var currentPin = state.pin;
+      state = demoState();
+      state.pin = currentPin;
+      activeTab = 'tasks';
+      saveState();
+      render();
+      showToast('Данные сброшены к демо-версии 🔄');
+    });
+  }
+
+  /* =========================================================
+     События
+     ========================================================= */
+
+  document.addEventListener('click', function (event) {
+    var target = event.target.closest('[data-action]');
+    if (!target) return;
+
+    var action = target.dataset.action;
+
+    switch (action) {
+      case 'set-role':
+        if (target.dataset.role === role) return;
+        if (target.dataset.role === 'parent') {
+          openPinModal();
+        } else {
+          setRole('child');
+        }
+        break;
+
+      case 'switch-tab':
+        if (target.dataset.tab === activeTab) return;
+        activeTab = target.dataset.tab;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        break;
+
+      case 'change-pin':
+        openChangePinModal();
+        break;
+
+      case 'add-task':
+        openTaskForm();
+        break;
+
+      case 'add-reward':
+        openRewardForm();
+        break;
+
+      case 'task-done':
+        markTaskDone(target.dataset.id);
+        break;
+
+      case 'task-approve':
+        approveTask(target.dataset.id);
+        break;
+
+      case 'task-reject':
+        rejectTask(target.dataset.id);
+        break;
+
+      case 'task-reopen':
+        reopenTask(target.dataset.id);
+        break;
+
+      case 'delete-task':
+        deleteTask(target.dataset.id);
+        break;
+
+      case 'redeem':
+        redeemReward(target.dataset.id);
+        break;
+
+      case 'delete-reward':
+        deleteReward(target.dataset.id);
+        break;
+
+      case 'clear-history':
+        clearHistory();
+        break;
+
+      case 'reset-demo':
+        resetDemo();
+        break;
+
+      default:
+        break;
+    }
+  });
+
+  /* =========================================================
+     Старт
+     ========================================================= */
+
+  render();
+})();
+</script>
+</body>
+</html>
