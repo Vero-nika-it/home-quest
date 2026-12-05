@@ -1235,10 +1235,110 @@
   }
 
   .earned-title {
-    margin: 0 0 8px;
+    margin: 0;
     color: #8a5a00;
     font-size: 13px;
     font-weight: 900;
+  }
+
+  .earned-head {
+    margin-bottom: 9px;
+  }
+
+  .earned-sub {
+    margin: 3px 0 0;
+    color: #9a7a42;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .bonus-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .bonus-history-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 9px 10px;
+    border: 1px solid #f0e2c5;
+    border-radius: 13px;
+    background: #fff;
+  }
+
+  .bonus-history-item.is-issued {
+    border-color: #e7dfd1;
+    background: #f8f5ee;
+  }
+
+  .bonus-history-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #fff4d8;
+    font-size: 18px;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+
+  .bonus-history-body {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .bonus-history-title {
+    color: #4f3d1a;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .bonus-history-meta {
+    margin-top: 2px;
+    color: #9a8a6d;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .bonus-issue-btn {
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding: 0 9px;
+    border-radius: 9px;
+    font-size: 10.5px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .bonus-issued,
+  .bonus-status {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .bonus-issued {
+    background: var(--green-soft);
+    color: #087d5f;
+  }
+
+  .bonus-pending {
+    background: var(--amber-soft);
+    color: #a86900;
   }
 
   .earned-list {
@@ -1494,6 +1594,38 @@
     display: flex;
     gap: 7px;
     margin-top: 10px;
+  }
+
+  .reward-card.consequence-card {
+    padding: 16px 11px 13px;
+    border-radius: 21px;
+    border-color: rgba(255, 255, 255, 0.9);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  .consequence-cost {
+    background: var(--red-soft);
+    color: #c2282d;
+  }
+
+  .consequence-card-text {
+    margin: 0;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .consequence-apply {
+    width: 100%;
+    min-height: 36px;
+    margin-top: auto;
+    padding: 0 6px;
+    font-size: 11px;
+    line-height: 1.15;
   }
 
   /* ============================================================
@@ -1922,6 +2054,11 @@
     background: #fff;
     color: var(--violet);
     box-shadow: 0 3px 9px rgba(48, 33, 88, 0.1);
+  }
+
+  .segment:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
 
   .emoji-picker {
@@ -2375,13 +2512,13 @@
       и показывает подсказку на экране входа.
    ============================================================================ */
 const firebaseConfig = {
-  apiKey: "AIzaSyCDRBlab8-7GjtVSzznTnrzOU1cUrvdIz0",
-  authDomain: "homequest-633a3.firebaseapp.com",
-  databaseURL: "https://homequest-633a3-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "homequest-633a3",
-  storageBucket: "homequest-633a3.firebasestorage.app",
-  messagingSenderId: "333874995188",
-  appId: "1:333874995188:web:af48d7f855db8a922ee3a1"
+  apiKey: "",                       // например: "AIzaSy..."
+  authDomain: "",                   // например: "my-family.firebaseapp.com"
+  databaseURL: "",                  // ОБЯЗАТЕЛЬНО: "https://my-family-default-rtdb.firebaseio.com"
+  projectId: "",                    // например: "my-family"
+  storageBucket: "",                // можно оставить пустым
+  messagingSenderId: "",            // можно оставить пустым
+  appId: ""                         // можно оставить пустым
 };
 /* ========================================================================== */
 
@@ -2403,6 +2540,7 @@ const firebaseConfig = {
   const AVATARS = ['🧒', '👦', '👧', '🧑', '👶', '🐯', '🦊', '🐼', '🚀', '🦄', '🐨', '🐸'];
   const TASK_EMOJIS = ['🧸', '📚', '🛏️', '🧹', '🍽️', '🦷', '🚿', '🎒', '🐕', '🌱', '🏃', '🎨'];
   const BONUS_EMOJIS = ['🍿', '🍦', '🎮', '🎬', '🍕', '🎠', '🚲', '🧁', '🏊', '📱', '🎁', '🍫'];
+  const CONSEQUENCE_EMOJIS = ['⚠️', '🧹', '📚', '💔', '📱', '🍬', '🚫', '⏰', '😾', '🧺', '🎮', '🛑'];
   const WEEKDAY_LABELS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
   const MONTHS_GENITIVE = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
   const STATUS_LABELS = {
@@ -2732,6 +2870,7 @@ const firebaseConfig = {
       penaltyConsequenceTitle: typeof t.penaltyConsequenceTitle === 'string' ? t.penaltyConsequenceTitle.slice(0, 80) : '',
       penaltyConsequenceText: typeof t.penaltyConsequenceText === 'string' ? t.penaltyConsequenceText.slice(0, 120) : '',
       penaltyConsequencePoints: clampInt(t.penaltyConsequencePoints, 0, MAX_POINTS, 0),
+      penaltyConsequenceEmoji: typeof t.penaltyConsequenceEmoji === 'string' && t.penaltyConsequenceEmoji ? t.penaltyConsequenceEmoji.slice(0, 8) : '',
       createdAt: isFinite(Number(t.createdAt)) ? Number(t.createdAt) : Date.now(),
       states: states
     };
@@ -2764,6 +2903,7 @@ const firebaseConfig = {
     return {
       id: key || c.id || uid(),
       title: typeof c.title === 'string' && c.title.trim() ? c.title.trim().slice(0, 80) : 'Последствие',
+      emoji: typeof c.emoji === 'string' && c.emoji ? c.emoji.slice(0, 8) : '⚠️',
       points: clampInt(c.points, 0, MAX_POINTS, 0),
       text: typeof c.text === 'string' ? c.text.slice(0, 120) : '',
       createdAt: isFinite(Number(c.createdAt)) ? Number(c.createdAt) : Date.now()
@@ -2782,6 +2922,8 @@ const firebaseConfig = {
       note: typeof h.note === 'string' ? h.note.slice(0, 200) : '',
       points: clampInt(h.points, 0, MAX_POINTS, 0),
       emoji: typeof h.emoji === 'string' && h.emoji ? h.emoji.slice(0, 8) : '✨',
+      issued: Boolean(h.issued),
+      issuedAt: isFinite(Number(h.issuedAt)) ? Number(h.issuedAt) : null,
       ts: isFinite(Number(h.ts)) ? Number(h.ts) : Date.now()
     };
   }
@@ -2792,6 +2934,7 @@ const firebaseConfig = {
       id: key || c.id || uid(),
       title: typeof c.title === 'string' ? c.title.slice(0, 120) : 'Ограничение',
       source: typeof c.source === 'string' ? c.source.slice(0, 120) : '',
+      emoji: typeof c.emoji === 'string' && c.emoji ? c.emoji.slice(0, 8) : '⛔',
       ts: isFinite(Number(c.ts)) ? Number(c.ts) : Date.now()
     };
   }
@@ -3101,9 +3244,9 @@ const firebaseConfig = {
     const cons2 = uid();
     const cons3 = uid();
     const consequences = {};
-    consequences[cons1] = { id: cons1, title: 'Не убрал комнату', points: 5, text: 'Без планшета 1 час', createdAt: now };
-    consequences[cons2] = { id: cons2, title: 'Обидел брата или сестру', points: 10, text: 'Извиниться и без сладкого', createdAt: now };
-    consequences[cons3] = { id: cons3, title: 'Не сделал уроки', points: 15, text: 'Без прогулки', createdAt: now };
+    consequences[cons1] = { id: cons1, title: 'Не убрал комнату', emoji: '🧹', points: 5, text: 'Без планшета 1 час', createdAt: now };
+    consequences[cons2] = { id: cons2, title: 'Обидел брата или сестру', emoji: '💔', points: 10, text: 'Извиниться и без сладкого', createdAt: now };
+    consequences[cons3] = { id: cons3, title: 'Не сделал уроки', emoji: '📚', points: 15, text: 'Без прогулки', createdAt: now };
 
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -3162,6 +3305,7 @@ const firebaseConfig = {
       penaltyConsequenceTitle: 'Не сделал уроки',
       penaltyConsequenceText: 'Без прогулки',
       penaltyConsequencePoints: 15,
+      penaltyConsequenceEmoji: '📚',
       createdAt: now,
       states: {}
     };
@@ -3636,7 +3780,8 @@ const firebaseConfig = {
       text: text,
       has: total > 0 || Boolean(title) || Boolean(text),
       consequencePoints: consequencePoints,
-      extraPoints: extraPoints
+      extraPoints: extraPoints,
+      emoji: task.penaltyConsequenceEmoji || ''
     };
   }
 
@@ -3650,7 +3795,7 @@ const firebaseConfig = {
       ? 'При просрочке: ' + parts.join(' · ')
       : 'Последствие за просрочку не назначено';
     return '<div class="task-penalty' + (info.has ? ' task-penalty--set' : '') + '">' +
-      '<span class="task-penalty-icon" aria-hidden="true">' + (info.has ? '⚠️' : '🛡️') + '</span>' +
+      '<span class="task-penalty-icon" aria-hidden="true">' + (info.has ? (info.emoji || '⚠️') : '🛡️') + '</span>' +
       '<span class="task-penalty-text">' + esc(body) + '</span>' +
     '</div>';
   }
@@ -3768,14 +3913,36 @@ const firebaseConfig = {
     }
     const bonuses = familyBonuses();
     const earned = historyList().filter(function (h) {
-      return h.kind === 'bonus' && h.childId === child.id;
+      return (h.kind === 'bonus' || h.kind === 'spend') && h.childId === child.id;
     });
 
-    const earnedBox = (app.role === 'child' && earned.length)
+    const earnedBox = earned.length
       ? '<div class="earned-box">' +
-          '<h2 class="earned-title">🏅 Полученные бонусы</h2>' +
-          '<div class="earned-list">' + earned.slice(0, 12).map(function (h) {
-            return '<span class="earned-chip">' + esc(h.emoji) + ' ' + esc(h.title) + '</span>';
+          '<div class="earned-head">' +
+            '<h2 class="earned-title">🎁 Полученные бонусы</h2>' +
+            '<p class="earned-sub">' + (app.role === 'parent' ? 'Отметьте, когда приз выдан ребёнку.' : 'Статус выдачи твоих призов.') + '</p>' +
+          '</div>' +
+          '<div class="bonus-history-list">' + earned.map(function (h) {
+            const isPurchase = h.kind === 'spend';
+            const source = isPurchase
+              ? 'Куплен за ' + h.points + ' 💎'
+              : (h.note || 'Заработан за дело');
+            let action = '';
+            if (app.role === 'parent') {
+              action = h.issued
+                ? '<span class="bonus-issued">✓ Выдан</span>'
+                : '<button class="btn btn-sm btn-outline-gold bonus-issue-btn" type="button" data-action="mark-bonus-issued" data-history="' + h.id + '">Отметить выдачу</button>';
+            } else {
+              action = '<span class="bonus-status ' + (h.issued ? 'bonus-issued' : 'bonus-pending') + '">' + (h.issued ? 'Выдан' : 'Ждёт выдачи') + '</span>';
+            }
+            return '<div class="bonus-history-item' + (h.issued ? ' is-issued' : '') + '">' +
+              '<div class="bonus-history-icon" aria-hidden="true">' + esc(h.emoji) + '</div>' +
+              '<div class="bonus-history-body">' +
+                '<div class="bonus-history-title">' + esc(h.title) + '</div>' +
+                '<div class="bonus-history-meta">' + esc(source) + ' · ' + esc(shortDate(h.ts)) + '</div>' +
+              '</div>' +
+              action +
+            '</div>';
           }).join('') + '</div>' +
         '</div>'
       : '';
@@ -3822,7 +3989,7 @@ const firebaseConfig = {
       '<div class="active-consequences">' +
         items.map(function (item) {
           return '<div class="active-card">' +
-            '<div class="active-icon">⛔</div>' +
+            '<div class="active-icon">' + esc(item.emoji || '⛔') + '</div>' +
             '<div class="active-body">' +
               '<p class="active-title">' + esc(item.title) + '</p>' +
               '<p class="active-sub">' + (item.source ? esc(item.source) + ' · ' : '') + shortDate(item.ts) + '</p>' +
@@ -3845,16 +4012,15 @@ const firebaseConfig = {
 
     const cards = rules.map(function (rule) {
       const deleteBtn = isParent
-        ? '<button class="task-delete" type="button" data-action="delete-consequence" data-id="' + rule.id + '" aria-label="Удалить последствие">✕</button>'
+        ? '<button class="reward-delete" type="button" data-action="delete-consequence" data-id="' + rule.id + '" aria-label="Удалить последствие">✕</button>'
         : '';
-      return '<article class="consequence-card">' +
+      return '<article class="reward-card consequence-card">' +
         deleteBtn +
-        '<h3 class="consequence-title">' + esc(rule.title) + '</h3>' +
-        (rule.text ? '<p class="consequence-text">' + esc(rule.text) + '</p>' : '') +
-        '<div class="consequence-foot">' +
-          (rule.points > 0 ? '<span class="minus-chip">−' + rule.points + ' 💎</span>' : '<span class="rule-chip">без списания</span>') +
-          (isParent ? '<button class="btn btn-sm btn-outline-red" type="button" data-action="apply-consequence" data-id="' + rule.id + '">Применить последствие</button>' : '') +
-        '</div>' +
+        '<div class="reward-emoji" aria-hidden="true">' + esc(rule.emoji || '⚠️') + '</div>' +
+        '<h3 class="reward-title">' + esc(rule.title) + '</h3>' +
+        '<div class="reward-cost consequence-cost">' + (rule.points > 0 ? '−' + rule.points + ' 💎' : '0 💎') + '</div>' +
+        (rule.text ? '<p class="consequence-card-text">' + esc(rule.text) + '</p>' : '') +
+        (isParent ? '<button class="btn btn-sm btn-outline-red btn-wide consequence-apply" type="button" data-action="apply-consequence" data-id="' + rule.id + '" aria-label="Применить последствие «' + esc(rule.title) + '»">Применить</button>' : '') +
       '</article>';
     }).join('');
 
@@ -3867,7 +4033,7 @@ const firebaseConfig = {
         (isParent ? '<button class="btn btn-gold btn-sm" type="button" data-action="add-consequence">+ Добавить последствие</button>' : '') +
       '</div>' +
       activeConsequencesHtml(child, isParent) +
-      (rules.length ? '<div class="consequence-list">' + cards + '</div>'
+      (rules.length ? '<div class="reward-grid consequence-grid">' + cards + '</div>'
         : emptyState('⚠️', 'Последствий пока нет', isParent ? 'Добавьте типовые нарушения и ограничения, чтобы применять их в один тап.' : 'Родитель ещё не добавил правила.'));
   }
 
@@ -4343,6 +4509,7 @@ const firebaseConfig = {
           await app.backend.push('activeConsequences/' + childId, {
             title: consequenceText,
             source: 'Просрочено: ' + task.title + (consequenceTitle && text ? ' · ' + consequenceTitle : ''),
+            emoji: task.penaltyConsequenceEmoji || '⚠️',
             ts: Date.now()
           });
         }
@@ -4430,6 +4597,7 @@ const firebaseConfig = {
       note: isBonus ? 'Бонус за дело «' + task.title + '»' : 'Дело выполнено',
       points: isBonus ? 0 : task.points,
       emoji: isBonus ? '🎁' : '✅',
+      issued: false,
       ts: Date.now()
     });
 
@@ -4802,12 +4970,24 @@ const firebaseConfig = {
         note: 'Обмен баллов на бонус',
         points: bonus.cost,
         emoji: bonus.emoji,
+        issued: false,
         ts: Date.now()
       });
       showToast('Бонус получен: ' + bonus.emoji + ' ' + bonus.title);
     } finally {
       app.buyBusy = false;
     }
+  }
+
+  async function markBonusIssued(historyId) {
+    if (app.role !== 'parent') return;
+    const entry = app.family.history[historyId];
+    if (!entry || (entry.kind !== 'bonus' && entry.kind !== 'spend') || entry.issued) return;
+    await app.backend.update('history/' + historyId, {
+      issued: true,
+      issuedAt: Date.now()
+    });
+    showToast('Приз отмечен как выдан 🎁');
   }
 
   function openBonusForm() {
@@ -4889,12 +5069,18 @@ const firebaseConfig = {
      Последствия
      ============================================================ */
   function openConsequenceForm() {
+    let emoji = CONSEQUENCE_EMOJIS[0];
     const overlay = openModal(
       '<form id="consequenceForm" novalidate>' +
         '<div class="modal-emoji">⚠️</div>' +
         '<h2 class="modal-title">Новое последствие</h2>' +
         '<p class="modal-sub">Типовое нарушение и ограничение, которое можно применить в один тап.</p>' +
         '<label class="field"><span class="field-label">Нарушение</span><input class="field-input" type="text" name="title" maxlength="80" placeholder="Например, не убрал комнату"></label>' +
+        '<div class="field"><span class="field-label">Эмодзи</span><div class="emoji-picker" id="consequenceEmojiPicker">' +
+          CONSEQUENCE_EMOJIS.map(function (item, index) {
+            return '<button class="emoji-option' + (index === 0 ? ' selected' : '') + '" type="button" data-emoji="' + item + '" aria-pressed="' + (index === 0 ? 'true' : 'false') + '">' + item + '</button>';
+          }).join('') +
+        '</div></div>' +
         '<label class="field"><span class="field-label">Списание баллов (0 — без списания)</span><input class="field-input" type="number" name="points" inputmode="numeric" min="0" max="999" value="5"></label>' +
         '<label class="field"><span class="field-label">Текстовое ограничение</span><input class="field-input" type="text" name="text" maxlength="120" placeholder="Например, без гаджетов 1 день"></label>' +
         '<p class="form-error" id="consequenceError" hidden></p>' +
@@ -4904,6 +5090,17 @@ const firebaseConfig = {
         '</div>' +
       '</form>'
     );
+    const picker = overlay.querySelector('#consequenceEmojiPicker');
+    picker.addEventListener('click', function (event) {
+      const btn = event.target.closest('[data-emoji]');
+      if (!btn) return;
+      emoji = btn.dataset.emoji;
+      $$('.emoji-option', picker).forEach(function (option) {
+        const active = option === btn;
+        option.classList.toggle('selected', active);
+        option.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    });
     overlay.querySelector('[data-cancel]').addEventListener('click', function () { closeModal(); });
     overlay.querySelector('#consequenceForm').addEventListener('submit', async function (event) {
       event.preventDefault();
@@ -4928,7 +5125,7 @@ const firebaseConfig = {
         return;
       }
       try {
-        await app.backend.push('consequences', { title: title, points: points, text: text, createdAt: Date.now() });
+        await app.backend.push('consequences', { title: title, emoji: emoji, points: points, text: text, createdAt: Date.now() });
         closeModal();
         showToast('Последствие добавлено.');
       } catch (error) {
@@ -4944,7 +5141,7 @@ const firebaseConfig = {
     const child = currentChild();
     if (!rule || !child) return;
     const confirmed = await showConfirm({
-      emoji: '⚠️',
+      emoji: rule.emoji || '⚠️',
       title: 'Применить последствие?',
       message: '«' + rule.title + '» для ' + child.name + '.' +
         (rule.points > 0 ? ' Спишется ' + rule.points + ' 💎.' : '') +
@@ -4958,6 +5155,7 @@ const firebaseConfig = {
       await app.backend.push('activeConsequences/' + child.id, {
         title: rule.text,
         source: rule.title,
+        emoji: rule.emoji || '⚠️',
         ts: Date.now()
       });
     }
@@ -4968,7 +5166,7 @@ const firebaseConfig = {
       title: 'Последствие: ' + rule.title,
       note: rule.text,
       points: rule.points,
-      emoji: '⚠️',
+      emoji: rule.emoji || '⚠️',
       ts: Date.now()
     });
     showToast('Последствие применено.');
@@ -5012,6 +5210,7 @@ const firebaseConfig = {
     let examplePhoto = null;
     let rewardType = 'points';
     let kind = 'once';
+    let penaltyMode = 'points';
     let selectedEmoji = emoji;
     const selectedDays = new Set([1, 2, 3, 4, 5]);
     let photoBusy = false;
@@ -5028,11 +5227,11 @@ const firebaseConfig = {
     const bonusSelectValue = bonuses.length ? bonuses[0].id : '__custom__';
 
     const rules = familyConsequences();
-    const consequenceOptions = '<option value="">Без последствия</option>' + rules.map(function (rule) {
+    const consequenceOptions = '<option value="">Выберите последствие</option>' + rules.map(function (rule) {
       const details = [];
       if (rule.points > 0) details.push('−' + rule.points + ' 💎');
       if (rule.text) details.push(rule.text);
-      return '<option value="' + rule.id + '">' + esc(rule.title) + (details.length ? ' · ' + esc(details.join(' · ')) : '') + '</option>';
+      return '<option value="' + rule.id + '">' + esc(rule.emoji || '⚠️') + ' ' + esc(rule.title) + (details.length ? ' · ' + esc(details.join(' · ')) : '') + '</option>';
     }).join('');
 
     const overlay = openModal(
@@ -5060,14 +5259,15 @@ const firebaseConfig = {
         '<div class="form-section">' +
           '<h3 class="form-section-title">Награда за выполнение</h3>' +
           '<div class="segmented" id="rewardSwitch">' +
-            '<button class="segment active" type="button" data-reward="points">💎 В баллах</button>' +
-            '<button class="segment" type="button" data-reward="bonus">🎁 Бонус из списка</button>' +
+            '<button class="segment active" type="button" data-reward="points">А · В баллах</button>' +
+            '<button class="segment" type="button" data-reward="bonus">Б · Из списка</button>' +
           '</div>' +
+          '<p class="day-rule">Вариант А — начислить баллы, вариант Б — бонус из вкладки «Бонусы».</p>' +
           '<div id="pointsBox" style="margin-top:9px">' +
-            '<label class="field" style="margin-bottom:0"><span class="field-label">Сколько баллов</span><input class="field-input" type="number" name="points" inputmode="numeric" min="1" max="999" value="10"></label>' +
+            '<label class="field" style="margin-bottom:0"><span class="field-label">Сколько баллов начислить</span><input class="field-input" type="number" name="points" inputmode="numeric" min="1" max="999" value="10"></label>' +
           '</div>' +
           '<div id="bonusBox" hidden style="margin-top:9px">' +
-            '<label class="field"><span class="field-label">Бонус</span><select class="field-input" name="bonusId">' + bonusOptions + '<option value="__custom__"' + (bonuses.length ? '' : ' selected') + '>✏️ Свой разовый бонус</option></select></label>' +
+            '<label class="field"><span class="field-label">Бонус из списка</span><select class="field-input" name="bonusId">' + bonusOptions + '<option value="__custom__"' + (bonuses.length ? '' : ' selected') + '>✏️ Свой разовый бонус</option></select></label>' +
             '<label class="field" id="customBonusField"' + (bonuses.length ? ' hidden' : '') + '><span class="field-label">Название разового бонуса</span><input class="field-input" type="text" name="customBonus" maxlength="80" placeholder="Например, поход в кино"></label>' +
             (bonuses.length ? '' : '<p class="day-rule">В магазине пока нет бонусов — можно выдать разовый.</p>') +
           '</div>' +
@@ -5097,14 +5297,23 @@ const firebaseConfig = {
 
         '<div class="form-section">' +
           '<h3 class="form-section-title">Последствия за просрочку</h3>' +
-          '<label class="field"><span class="field-label">Последствие из списка</span><select class="field-input" name="penaltyConsequence">' + consequenceOptions + '</select></label>' +
-          '<p class="day-rule" id="penaltyConsequenceHint">' +
-            (rules.length
-              ? 'Можно выбрать правило и/или дополнительно списать баллы — они суммируются.'
-              : 'На вкладке «Последствия» пока нет правил. Можно указать только списание баллов.') +
-          '</p>' +
-          '<label class="field" style="margin:10px 0 0"><span class="field-label">Дополнительно списать баллов</span><input class="field-input" type="number" name="penaltyPoints" inputmode="numeric" min="0" max="999" value="0"></label>' +
-          '<p class="day-rule">Штраф и выбранное последствие применятся один раз при просрочке.</p>' +
+          '<div class="segmented" id="penaltySwitch">' +
+            '<button class="segment active" type="button" data-penalty="points">А · В баллах</button>' +
+            '<button class="segment" type="button" data-penalty="list"' + (rules.length ? '' : ' disabled') + '>Б · Из списка</button>' +
+          '</div>' +
+          '<p class="day-rule">Вариант А — списать баллы, вариант Б — правило из вкладки «Последствия».</p>' +
+          '<div id="penaltyPointsBox" style="margin-top:9px">' +
+            '<label class="field" style="margin-bottom:0"><span class="field-label">Сколько баллов списать</span><input class="field-input" type="number" name="penaltyPoints" inputmode="numeric" min="0" max="999" value="0"></label>' +
+          '</div>' +
+          '<div id="penaltyListBox" hidden style="margin-top:9px">' +
+            '<label class="field" style="margin-bottom:0"><span class="field-label">Последствие из списка</span><select class="field-input" name="penaltyConsequence">' + consequenceOptions + '</select></label>' +
+            '<p class="day-rule" id="penaltyConsequenceHint">' +
+              (rules.length
+                ? 'Выберите правило — его баллы и ограничение применятся при просрочке.'
+                : 'На вкладке «Последствия» пока нет правил — используйте вариант А.') +
+            '</p>' +
+          '</div>' +
+          '<p class="day-rule">Выбранное последствие или штраф применится один раз при просрочке.</p>' +
         '</div>' +
 
         '<p class="form-error" id="taskError" hidden></p>' +
@@ -5199,20 +5408,38 @@ const firebaseConfig = {
 
     const consequenceSelect = form.elements.namedItem('penaltyConsequence');
     const consequenceHint = overlay.querySelector('#penaltyConsequenceHint');
+    const penaltySwitch = overlay.querySelector('#penaltySwitch');
+    const penaltyPointsBox = overlay.querySelector('#penaltyPointsBox');
+    const penaltyListBox = overlay.querySelector('#penaltyListBox');
+
     consequenceSelect.addEventListener('change', function () {
       const rule = app.family.consequences[consequenceSelect.value];
       if (!rules.length) {
-        consequenceHint.textContent = 'На вкладке «Последствия» пока нет правил. Можно указать только списание баллов.';
+        consequenceHint.textContent = 'На вкладке «Последствия» пока нет правил — используйте вариант А.';
         return;
       }
       if (!rule) {
-        consequenceHint.textContent = 'Можно выбрать правило и/или дополнительно списать баллы — они суммируются.';
+        consequenceHint.textContent = 'Выберите правило — его баллы и ограничение применятся при просрочке.';
         return;
       }
       const bits = [];
       if (rule.points > 0) bits.push('−' + rule.points + ' 💎');
       if (rule.text) bits.push(rule.text);
-      consequenceHint.textContent = 'Правило «' + rule.title + '»' + (bits.length ? ': ' + bits.join(' · ') : '') + '. Дополнительные баллы суммируются.';
+      consequenceHint.textContent = 'Правило «' + rule.title + '»' + (bits.length ? ': ' + bits.join(' · ') : '') + '.';
+    });
+
+    penaltySwitch.addEventListener('click', function (event) {
+      const btn = event.target.closest('[data-penalty]');
+      if (!btn || btn.disabled) return;
+      penaltyMode = btn.dataset.penalty;
+      $$('.segment', penaltySwitch).forEach(function (segment) {
+        segment.classList.toggle('active', segment === btn);
+      });
+      penaltyPointsBox.hidden = penaltyMode !== 'points';
+      penaltyListBox.hidden = penaltyMode !== 'list';
+      if (penaltyMode === 'list') {
+        consequenceSelect.focus({ preventScroll: true });
+      }
     });
 
     const kindSwitch = overlay.querySelector('#kindSwitch');
@@ -5265,9 +5492,10 @@ const firebaseConfig = {
       const description = form.elements.namedItem('description').value.trim();
       const assignee = form.elements.namedItem('assignee').value;
       const requirePhoto = form.elements.namedItem('requirePhoto').checked;
-      const penaltyPoints = Number(form.elements.namedItem('penaltyPoints').value);
-      const consequenceId = form.elements.namedItem('penaltyConsequence').value;
-      const consequence = consequenceId ? app.family.consequences[consequenceId] : null;
+      const consequenceSelectValue = form.elements.namedItem('penaltyConsequence').value;
+      let penaltyPoints = 0;
+      let consequenceId = '';
+      let consequence = null;
 
       if (!title) {
         errorEl.textContent = 'Введите название дела.';
@@ -5275,16 +5503,26 @@ const firebaseConfig = {
         return;
       }
 
-      if (!isFinite(penaltyPoints) || Math.round(penaltyPoints) !== penaltyPoints || penaltyPoints < 0 || penaltyPoints > MAX_POINTS) {
-        errorEl.textContent = 'Дополнительное списание — целое число от 0 до 999.';
-        errorEl.hidden = false;
-        return;
-      }
-
-      if (consequenceId && !consequence) {
-        errorEl.textContent = 'Это последствие уже удалено. Выберите другое.';
-        errorEl.hidden = false;
-        return;
+      if (penaltyMode === 'points') {
+        penaltyPoints = Number(form.elements.namedItem('penaltyPoints').value);
+        if (!isFinite(penaltyPoints) || Math.round(penaltyPoints) !== penaltyPoints || penaltyPoints < 0 || penaltyPoints > MAX_POINTS) {
+          errorEl.textContent = 'Штраф — целое число от 0 до 999.';
+          errorEl.hidden = false;
+          return;
+        }
+      } else {
+        consequenceId = consequenceSelectValue;
+        if (!consequenceId) {
+          errorEl.textContent = 'Выберите последствие из списка или переключитесь на вариант А.';
+          errorEl.hidden = false;
+          return;
+        }
+        consequence = app.family.consequences[consequenceId] || null;
+        if (!consequence) {
+          errorEl.textContent = 'Это последствие уже удалено. Выберите другое.';
+          errorEl.hidden = false;
+          return;
+        }
       }
 
       let points = 0;
@@ -5375,6 +5613,7 @@ const firebaseConfig = {
         penaltyConsequenceTitle: consequence ? consequence.title : '',
         penaltyConsequenceText: consequence ? consequence.text : '',
         penaltyConsequencePoints: consequence ? consequence.points : 0,
+        penaltyConsequenceEmoji: consequence ? (consequence.emoji || '⚠️') : '',
         createdAt: Date.now(),
         states: {}
       };
@@ -5500,6 +5739,9 @@ const firebaseConfig = {
         break;
       case 'buy-bonus':
         buyBonus(target.dataset.id);
+        break;
+      case 'mark-bonus-issued':
+        markBonusIssued(target.dataset.history);
         break;
       case 'add-consequence':
         openConsequenceForm();
