@@ -5074,15 +5074,14 @@ const firebaseConfig = {
       '<form id="consequenceForm" novalidate>' +
         '<div class="modal-emoji">⚠️</div>' +
         '<h2 class="modal-title">Новое последствие</h2>' +
-        '<p class="modal-sub">Типовое нарушение и ограничение, которое можно применить в один тап.</p>' +
-        '<label class="field"><span class="field-label">Нарушение</span><input class="field-input" type="text" name="title" maxlength="80" placeholder="Например, не убрал комнату"></label>' +
+        '<p class="modal-sub">Последствие за невыполнение дел</p>' +
+        '<label class="field"><span class="field-label">Название</span><input class="field-input" type="text" name="title" maxlength="80" placeholder="Например, без планшета 1 час"></label>' +
         '<div class="field"><span class="field-label">Эмодзи</span><div class="emoji-picker" id="consequenceEmojiPicker">' +
           CONSEQUENCE_EMOJIS.map(function (item, index) {
             return '<button class="emoji-option' + (index === 0 ? ' selected' : '') + '" type="button" data-emoji="' + item + '" aria-pressed="' + (index === 0 ? 'true' : 'false') + '">' + item + '</button>';
           }).join('') +
         '</div></div>' +
-        '<label class="field"><span class="field-label">Списание баллов (0 — без списания)</span><input class="field-input" type="number" name="points" inputmode="numeric" min="0" max="999" value="5"></label>' +
-        '<label class="field"><span class="field-label">Текстовое ограничение</span><input class="field-input" type="text" name="text" maxlength="120" placeholder="Например, без гаджетов 1 день"></label>' +
+        '<label class="field"><span class="field-label">Списание баллов</span><input class="field-input" type="number" name="points" inputmode="numeric" min="0" max="999" value="5"></label>' +
         '<p class="form-error" id="consequenceError" hidden></p>' +
         '<div class="modal-actions">' +
           '<button class="btn btn-ghost" type="button" data-cancel>Отмена</button>' +
@@ -5107,10 +5106,9 @@ const firebaseConfig = {
       const form = overlay.querySelector('#consequenceForm');
       const title = form.elements.namedItem('title').value.trim();
       const points = Number(form.elements.namedItem('points').value);
-      const text = form.elements.namedItem('text').value.trim();
       const errorEl = overlay.querySelector('#consequenceError');
       if (!title) {
-        errorEl.textContent = 'Введите название нарушения.';
+        errorEl.textContent = 'Введите название последствия.';
         errorEl.hidden = false;
         return;
       }
@@ -5119,13 +5117,8 @@ const firebaseConfig = {
         errorEl.hidden = false;
         return;
       }
-      if (points === 0 && !text) {
-        errorEl.textContent = 'Добавьте списание баллов или текстовое ограничение.';
-        errorEl.hidden = false;
-        return;
-      }
       try {
-        await app.backend.push('consequences', { title: title, emoji: emoji, points: points, text: text, createdAt: Date.now() });
+        await app.backend.push('consequences', { title: title, emoji: emoji, points: points, text: '', createdAt: Date.now() });
         closeModal();
         showToast('Последствие добавлено.');
       } catch (error) {
@@ -5151,10 +5144,10 @@ const firebaseConfig = {
     if (!confirmed) return;
 
     if (rule.points > 0) await adjustBalance(child.id, -rule.points, true);
-    if (rule.text) {
+    if (rule.text || rule.title) {
       await app.backend.push('activeConsequences/' + child.id, {
-        title: rule.text,
-        source: rule.title,
+        title: rule.text || rule.title,
+        source: rule.text ? rule.title : 'Правило семьи',
         emoji: rule.emoji || '⚠️',
         ts: Date.now()
       });
@@ -5232,7 +5225,7 @@ const firebaseConfig = {
       if (rule.points > 0) details.push('−' + rule.points + ' 💎');
       if (rule.text) details.push(rule.text);
       return '<option value="' + rule.id + '">' + esc(rule.emoji || '⚠️') + ' ' + esc(rule.title) + (details.length ? ' · ' + esc(details.join(' · ')) : '') + '</option>';
-    }).join('');
+    }).join('') + '<option value="__custom__">✏️ Своё последствие</option>';
 
     const overlay = openModal(
       '<form id="taskForm" novalidate>' +
@@ -5259,10 +5252,10 @@ const firebaseConfig = {
         '<div class="form-section">' +
           '<h3 class="form-section-title">Награда за выполнение</h3>' +
           '<div class="segmented" id="rewardSwitch">' +
-            '<button class="segment active" type="button" data-reward="points">А · В баллах</button>' +
-            '<button class="segment" type="button" data-reward="bonus">Б · Из списка</button>' +
+            '<button class="segment active" type="button" data-reward="points">В баллах</button>' +
+            '<button class="segment" type="button" data-reward="bonus">Из списка</button>' +
           '</div>' +
-          '<p class="day-rule">Вариант А — начислить баллы, вариант Б — бонус из вкладки «Бонусы».</p>' +
+          '<p class="day-rule">В баллах — начислить баллы, из списка — бонус с вкладки «Бонусы».</p>' +
           '<div id="pointsBox" style="margin-top:9px">' +
             '<label class="field" style="margin-bottom:0"><span class="field-label">Сколько баллов начислить</span><input class="field-input" type="number" name="points" inputmode="numeric" min="1" max="999" value="10"></label>' +
           '</div>' +
@@ -5296,21 +5289,25 @@ const firebaseConfig = {
         '</div>' +
 
         '<div class="form-section">' +
-          '<h3 class="form-section-title">Последствия за просрочку</h3>' +
+          '<h3 class="form-section-title">Последствия за просрочку/невыполнение</h3>' +
           '<div class="segmented" id="penaltySwitch">' +
-            '<button class="segment active" type="button" data-penalty="points">А · В баллах</button>' +
-            '<button class="segment" type="button" data-penalty="list"' + (rules.length ? '' : ' disabled') + '>Б · Из списка</button>' +
+            '<button class="segment active" type="button" data-penalty="points">В баллах</button>' +
+            '<button class="segment" type="button" data-penalty="list">Из списка</button>' +
           '</div>' +
-          '<p class="day-rule">Вариант А — списать баллы, вариант Б — правило из вкладки «Последствия».</p>' +
+          '<p class="day-rule">В баллах — списать баллы, из списка — правило с вкладки «Последствия».</p>' +
           '<div id="penaltyPointsBox" style="margin-top:9px">' +
             '<label class="field" style="margin-bottom:0"><span class="field-label">Сколько баллов списать</span><input class="field-input" type="number" name="penaltyPoints" inputmode="numeric" min="0" max="999" value="0"></label>' +
           '</div>' +
           '<div id="penaltyListBox" hidden style="margin-top:9px">' +
             '<label class="field" style="margin-bottom:0"><span class="field-label">Последствие из списка</span><select class="field-input" name="penaltyConsequence">' + consequenceOptions + '</select></label>' +
+            '<div id="customPenaltyBox" hidden style="margin-top:9px">' +
+              '<label class="field"><span class="field-label">Своё последствие</span><input class="field-input" type="text" name="customPenaltyText" maxlength="120" placeholder="Например, без планшета на вечер"></label>' +
+              '<label class="field" style="margin-bottom:0"><span class="field-label">Сколько баллов списать</span><input class="field-input" type="number" name="customPenaltyPoints" inputmode="numeric" min="0" max="999" value="0"></label>' +
+            '</div>' +
             '<p class="day-rule" id="penaltyConsequenceHint">' +
               (rules.length
-                ? 'Выберите правило — его баллы и ограничение применятся при просрочке.'
-                : 'На вкладке «Последствия» пока нет правил — используйте вариант А.') +
+                ? 'Выберите правило или «Своё последствие» — оно применится при просрочке.'
+                : 'Правил пока нет — выберите «Своё последствие» и опишите его вручную.') +
             '</p>' +
           '</div>' +
           '<p class="day-rule">Выбранное последствие или штраф применится один раз при просрочке.</p>' +
@@ -5411,15 +5408,22 @@ const firebaseConfig = {
     const penaltySwitch = overlay.querySelector('#penaltySwitch');
     const penaltyPointsBox = overlay.querySelector('#penaltyPointsBox');
     const penaltyListBox = overlay.querySelector('#penaltyListBox');
+    const customPenaltyBox = overlay.querySelector('#customPenaltyBox');
+    const customPenaltyText = form.elements.namedItem('customPenaltyText');
 
     consequenceSelect.addEventListener('change', function () {
-      const rule = app.family.consequences[consequenceSelect.value];
-      if (!rules.length) {
-        consequenceHint.textContent = 'На вкладке «Последствия» пока нет правил — используйте вариант А.';
+      const isCustom = consequenceSelect.value === '__custom__';
+      customPenaltyBox.hidden = !isCustom;
+      if (isCustom) {
+        consequenceHint.textContent = 'Опишите своё разовое последствие и при необходимости укажите списание баллов.';
+        customPenaltyText.focus({ preventScroll: true });
         return;
       }
+      const rule = app.family.consequences[consequenceSelect.value];
       if (!rule) {
-        consequenceHint.textContent = 'Выберите правило — его баллы и ограничение применятся при просрочке.';
+        consequenceHint.textContent = rules.length
+          ? 'Выберите правило или «Своё последствие» — оно применится при просрочке.'
+          : 'Правил пока нет — выберите «Своё последствие» и опишите его вручную.';
         return;
       }
       const bits = [];
@@ -5494,8 +5498,7 @@ const firebaseConfig = {
       const requirePhoto = form.elements.namedItem('requirePhoto').checked;
       const consequenceSelectValue = form.elements.namedItem('penaltyConsequence').value;
       let penaltyPoints = 0;
-      let consequenceId = '';
-      let consequence = null;
+      let penaltySnapshot = null;
 
       if (!title) {
         errorEl.textContent = 'Введите название дела.';
@@ -5510,19 +5513,45 @@ const firebaseConfig = {
           errorEl.hidden = false;
           return;
         }
-      } else {
-        consequenceId = consequenceSelectValue;
-        if (!consequenceId) {
-          errorEl.textContent = 'Выберите последствие из списка или переключитесь на вариант А.';
+      } else if (consequenceSelectValue === '__custom__') {
+        const customText = form.elements.namedItem('customPenaltyText').value.trim();
+        const customPoints = Number(form.elements.namedItem('customPenaltyPoints').value);
+        if (!customText) {
+          errorEl.textContent = 'Опишите своё разовое последствие.';
           errorEl.hidden = false;
           return;
         }
-        consequence = app.family.consequences[consequenceId] || null;
-        if (!consequence) {
+        if (!isFinite(customPoints) || Math.round(customPoints) !== customPoints || customPoints < 0 || customPoints > MAX_POINTS) {
+          errorEl.textContent = 'Списание баллов — целое число от 0 до 999.';
+          errorEl.hidden = false;
+          return;
+        }
+        penaltySnapshot = {
+          id: null,
+          title: customText,
+          text: customText,
+          points: customPoints,
+          emoji: '⚠️'
+        };
+      } else {
+        if (!consequenceSelectValue) {
+          errorEl.textContent = 'Выберите последствие из списка, «Своё последствие» или переключитесь на «В баллах».';
+          errorEl.hidden = false;
+          return;
+        }
+        const rule = app.family.consequences[consequenceSelectValue];
+        if (!rule) {
           errorEl.textContent = 'Это последствие уже удалено. Выберите другое.';
           errorEl.hidden = false;
           return;
         }
+        penaltySnapshot = {
+          id: rule.id,
+          title: rule.title,
+          text: rule.text,
+          points: rule.points,
+          emoji: rule.emoji || '⚠️'
+        };
       }
 
       let points = 0;
@@ -5609,11 +5638,11 @@ const firebaseConfig = {
         time: time,
         penaltyPoints: penaltyPoints,
         penaltyText: '',
-        penaltyConsequenceId: consequence ? consequence.id : null,
-        penaltyConsequenceTitle: consequence ? consequence.title : '',
-        penaltyConsequenceText: consequence ? consequence.text : '',
-        penaltyConsequencePoints: consequence ? consequence.points : 0,
-        penaltyConsequenceEmoji: consequence ? (consequence.emoji || '⚠️') : '',
+        penaltyConsequenceId: penaltySnapshot ? penaltySnapshot.id : null,
+        penaltyConsequenceTitle: penaltySnapshot ? penaltySnapshot.title : '',
+        penaltyConsequenceText: penaltySnapshot ? penaltySnapshot.text : '',
+        penaltyConsequencePoints: penaltySnapshot ? penaltySnapshot.points : 0,
+        penaltyConsequenceEmoji: penaltySnapshot ? (penaltySnapshot.emoji || '⚠️') : '',
         createdAt: Date.now(),
         states: {}
       };
