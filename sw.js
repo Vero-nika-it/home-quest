@@ -1,6 +1,6 @@
 /* «Лут за Труд» — service worker для установки и офлайн-запуска.
    Если обновляете index.html или иконки, поменяйте версию кэша ниже. */
-const CACHE_NAME = 'lzt-trud-v1';
+const CACHE_NAME = 'lzt-trud-v2';
 const PRECACHE = [
   './',
   './index.html',

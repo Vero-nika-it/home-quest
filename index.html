@@ -864,6 +864,12 @@
     box-shadow: 0 8px 18px rgba(91, 61, 245, 0.28);
   }
 
+  .btn-execute {
+    background: linear-gradient(145deg, #8b5cf6, #6c3df4);
+    color: #fff;
+    box-shadow: 0 9px 20px rgba(108, 61, 244, 0.30);
+  }
+
   .btn-green {
     background: linear-gradient(145deg, #17b98a, #0c946f);
     color: #fff;
@@ -935,7 +941,7 @@
 
   .task-card[data-status="Active"]::before { background: var(--violet); }
   .task-card[data-status="Pending"]::before { background: var(--gold); }
-  .task-card[data-status="Approved"]::before { background: var(--green); }
+  .task-card[data-status="Approved"]::before { background: #a59fb5; }
   .task-card[data-status="Overdue"]::before { background: var(--red); }
   .task-card[data-status="Closed"]::before { background: #b7b1c7; }
 
@@ -951,7 +957,48 @@
     box-shadow: 0 14px 30px rgba(229, 72, 77, 0.12);
   }
 
-  .task-card[data-status="Approved"] { opacity: 0.82; }
+  .task-card[data-status="Approved"] {
+    border-color: #e1dce8;
+    background: linear-gradient(180deg, #f4f2f6 0%, #efedf3 100%);
+    box-shadow: 0 9px 22px rgba(59, 50, 80, 0.07);
+    opacity: 1;
+  }
+
+  .task-card[data-status="Approved"] .task-title {
+    color: #6d667d;
+  }
+
+  .task-card[data-status="Approved"] .task-desc {
+    color: #8b8499;
+  }
+
+  .task-card[data-status="Approved"] .task-emoji {
+    background: #e7e3eb;
+    filter: grayscale(1);
+    opacity: 0.65;
+  }
+
+  .task-card[data-status="Approved"] .meta-chip {
+    background: #e8e4ec;
+    color: #756e83;
+  }
+
+  .task-card[data-status="Approved"] .task-penalty {
+    border-color: transparent;
+    background: #e8e4ec;
+    color: #756e83;
+  }
+
+  .task-card[data-status="Approved"] .photo-thumb img {
+    filter: grayscale(1);
+    opacity: 0.8;
+  }
+
+  .task-card[data-status="Approved"] .task-note--approved {
+    background: #e8e4ec;
+    color: #6d667d;
+  }
+
   .task-card[data-status="Closed"] { opacity: 0.68; }
 
   .task-top {
@@ -1040,6 +1087,38 @@
   .meta-time { background: #f3f0fa; color: #655c7e; }
   .meta-photo { background: var(--blue-soft); color: #2559bb; }
   .meta-all { background: #edf7ff; color: #25608c; }
+
+  .task-penalty {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 9px;
+    padding: 7px 9px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: #f5f2f8;
+    color: #746d86;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .task-penalty--set {
+    border-color: #ffd9db;
+    background: #fff4f4;
+    color: #a12a2e;
+  }
+
+  .task-penalty-icon {
+    flex: 0 0 auto;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .task-penalty-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 
   .task-delete {
     position: absolute;
@@ -1420,6 +1499,36 @@
   /* ============================================================
      История
      ============================================================ */
+  .history-group {
+    margin-bottom: 18px;
+  }
+
+  .history-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .history-day {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 2px 8px;
+    color: #615a73;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+  }
+
+  .history-day::after {
+    content: "";
+    flex: 1 1 auto;
+    height: 1px;
+    background: linear-gradient(90deg, #e2dbea, rgba(226, 219, 234, 0));
+  }
+
+  .history-day:first-child {
+    margin-top: 0;
+  }
+
   .history-list {
     display: flex;
     flex-direction: column;
@@ -2266,13 +2375,13 @@
       и показывает подсказку на экране входа.
    ============================================================================ */
 const firebaseConfig = {
-  apiKey: "AIzaSyCDRBlab8-7GjtVSzznTnrzOU1cUrvdIz0",
-  authDomain: "homequest-633a3.firebaseapp.com",
-  databaseURL: "https://homequest-633a3-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "homequest-633a3",
-  storageBucket: "homequest-633a3.firebasestorage.app",
-  messagingSenderId: "333874995188",
-  appId: "1:333874995188:web:af48d7f855db8a922ee3a1"
+  apiKey: "",                       // например: "AIzaSy..."
+  authDomain: "",                   // например: "my-family.firebaseapp.com"
+  databaseURL: "",                  // ОБЯЗАТЕЛЬНО: "https://my-family-default-rtdb.firebaseio.com"
+  projectId: "",                    // например: "my-family"
+  storageBucket: "",                // можно оставить пустым
+  messagingSenderId: "",            // можно оставить пустым
+  appId: ""                         // можно оставить пустым
 };
 /* ========================================================================== */
 
@@ -2619,6 +2728,10 @@ const firebaseConfig = {
       time: /^\d{2}:\d{2}$/.test(String(t.time || '')) ? String(t.time) : '20:00',
       penaltyPoints: clampInt(t.penaltyPoints, 0, MAX_POINTS, 0),
       penaltyText: typeof t.penaltyText === 'string' ? t.penaltyText.slice(0, 120) : '',
+      penaltyConsequenceId: t.penaltyConsequenceId ? String(t.penaltyConsequenceId).slice(0, 80) : null,
+      penaltyConsequenceTitle: typeof t.penaltyConsequenceTitle === 'string' ? t.penaltyConsequenceTitle.slice(0, 80) : '',
+      penaltyConsequenceText: typeof t.penaltyConsequenceText === 'string' ? t.penaltyConsequenceText.slice(0, 120) : '',
+      penaltyConsequencePoints: clampInt(t.penaltyConsequencePoints, 0, MAX_POINTS, 0),
       createdAt: isFinite(Number(t.createdAt)) ? Number(t.createdAt) : Date.now(),
       states: states
     };
@@ -2996,6 +3109,11 @@ const firebaseConfig = {
     tomorrow.setDate(tomorrow.getDate() + 1);
     tomorrow.setHours(18, 0, 0, 0);
 
+    // Демо-дела не должны становиться просроченными сразу после создания семьи,
+    // поэтому регулярные напоминания ставим на ближайшие часы, а не на фиксированное время.
+    const demoSchedule = new Date(now + 2 * 60 * 60 * 1000);
+    const demoScheduleTime = pad2(demoSchedule.getHours()) + ':' + pad2(demoSchedule.getMinutes());
+
     const tasks = {};
 
     const t1 = {
@@ -3013,7 +3131,7 @@ const firebaseConfig = {
       kind: 'regular',
       deadline: null,
       weekdays: [1, 2, 3, 4, 5, 6, 7],
-      time: '20:00',
+      time: demoScheduleTime,
       penaltyPoints: 5,
       penaltyText: '',
       createdAt: now,
@@ -3038,8 +3156,12 @@ const firebaseConfig = {
       deadline: tomorrow.getTime(),
       weekdays: [],
       time: '18:00',
-      penaltyPoints: 10,
-      penaltyText: 'Без гаджетов 1 час',
+      penaltyPoints: 0,
+      penaltyText: '',
+      penaltyConsequenceId: cons3,
+      penaltyConsequenceTitle: 'Не сделал уроки',
+      penaltyConsequenceText: 'Без прогулки',
+      penaltyConsequencePoints: 15,
       createdAt: now,
       states: {}
     };
@@ -3085,7 +3207,7 @@ const firebaseConfig = {
       kind: 'regular',
       deadline: null,
       weekdays: [1, 2, 3, 4, 5, 6, 7],
-      time: '19:00',
+      time: demoScheduleTime,
       penaltyPoints: 0,
       penaltyText: '',
       createdAt: now,
@@ -3499,6 +3621,40 @@ const firebaseConfig = {
     return '🔁 ' + weekdayList(task.weekdays) + ' · ' + task.time;
   }
 
+  function taskPenaltyInfo(task) {
+    const consequencePoints = task.penaltyConsequencePoints || 0;
+    const extraPoints = task.penaltyPoints || 0;
+    const total = consequencePoints + extraPoints;
+    const title = task.penaltyConsequenceTitle || '';
+    const textParts = [];
+    if (task.penaltyConsequenceText) textParts.push(task.penaltyConsequenceText);
+    if (task.penaltyText && task.penaltyText !== task.penaltyConsequenceText) textParts.push(task.penaltyText);
+    const text = textParts.join(' · ');
+    return {
+      total: total,
+      title: title,
+      text: text,
+      has: total > 0 || Boolean(title) || Boolean(text),
+      consequencePoints: consequencePoints,
+      extraPoints: extraPoints
+    };
+  }
+
+  function taskPenaltyLine(task) {
+    const info = taskPenaltyInfo(task);
+    const parts = [];
+    if (info.total > 0) parts.push('−' + info.total + ' 💎');
+    if (info.title) parts.push('«' + info.title + '»');
+    if (info.text && info.text !== info.title) parts.push(info.text);
+    const body = info.has
+      ? 'При просрочке: ' + parts.join(' · ')
+      : 'Последствие за просрочку не назначено';
+    return '<div class="task-penalty' + (info.has ? ' task-penalty--set' : '') + '">' +
+      '<span class="task-penalty-icon" aria-hidden="true">' + (info.has ? '⚠️' : '🛡️') + '</span>' +
+      '<span class="task-penalty-text">' + esc(body) + '</span>' +
+    '</div>';
+  }
+
   function taskCard(task, child) {
     const state = task.states[child.id];
     if (!state) return '';
@@ -3527,7 +3683,7 @@ const firebaseConfig = {
       }
     } else {
       if (status === 'Active' && canComplete) {
-        actions = '<div class="task-actions"><button class="btn btn-green btn-wide" type="button" data-action="complete-task" data-task="' + task.id + '">Выполнено! <span aria-hidden="true">✅</span></button></div>';
+        actions = '<div class="task-actions"><button class="btn btn-execute btn-wide" type="button" data-action="complete-task" data-task="' + task.id + '">Выполнить</button></div>';
       } else if (status === 'Active') {
         actions = '<div class="task-note">Сегодня это дело не по расписанию.</div>';
       } else if (status === 'Pending') {
@@ -3563,6 +3719,7 @@ const firebaseConfig = {
             (task.requirePhoto ? '<span class="meta-chip meta-photo">📷 фотоотчёт</span>' : '') +
             assigneeChip +
           '</div>' +
+          taskPenaltyLine(task) +
           photoButtonsForTask(task, child) +
           actions +
         '</div>' +
@@ -3717,11 +3874,21 @@ const firebaseConfig = {
   /* ============================================================
      Рендер: история
      ============================================================ */
+  function historyDayLabel(ts) {
+    const d = new Date(ts);
+    const now = new Date();
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const dayText = d.getDate() + ' ' + MONTHS_GENITIVE[d.getMonth()];
+    if (isSameDay(d, now)) return 'Сегодня, ' + dayText;
+    if (isSameDay(d, yesterday)) return 'Вчера, ' + dayText;
+    return dayText + (d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : '');
+  }
+
   function renderHistory() {
     let list = historyList();
     if (app.role === 'child') list = list.filter(function (h) { return h.childId === app.childId; });
 
-    const items = list.map(function (entry) {
+    function historyRow(entry) {
       const cls = (entry.kind === 'earn' || entry.kind === 'bonus') ? 'green' : (entry.kind === 'spend' ? 'blue' : 'red');
       let points = '';
       if (entry.kind === 'earn') points = '+' + entry.points + ' 💎';
@@ -3734,11 +3901,33 @@ const firebaseConfig = {
         '<div class="history-icon">' + esc(entry.emoji) + '</div>' +
         '<div class="history-body">' +
           '<p class="history-title">' + esc(entry.title) + '</p>' +
-          '<p class="history-meta">' + (who ? esc(who) + ' · ' : '') + shortDate(entry.ts) + '</p>' +
+          '<p class="history-meta">' + (who ? esc(who) + ' · ' : '') + formatTime(entry.ts) + '</p>' +
           (entry.note ? '<p class="history-note">' + esc(entry.note) + '</p>' : '') +
         '</div>' +
         '<div class="history-points">' + points + '</div>' +
       '</div>';
+    }
+
+    const groups = [];
+    let currentGroup = null;
+    list.forEach(function (entry) {
+      const key = todayStr(new Date(entry.ts));
+      if (!currentGroup || currentGroup.key !== key) {
+        currentGroup = {
+          key: key,
+          label: historyDayLabel(entry.ts),
+          items: []
+        };
+        groups.push(currentGroup);
+      }
+      currentGroup.items.push(entry);
+    });
+
+    const groupsHtml = groups.map(function (group) {
+      return '<section class="history-group">' +
+        '<h2 class="history-day">' + esc(group.label) + '</h2>' +
+        '<div class="history-list">' + group.items.map(historyRow).join('') + '</div>' +
+      '</section>';
     }).join('');
 
     contentEl.innerHTML =
@@ -3748,7 +3937,7 @@ const firebaseConfig = {
           '<p class="panel-sub">' + (app.role === 'parent' ? 'Все события семьи' : 'Твои баллы и бонусы') + ' · ' + list.length + '</p>' +
         '</div>' +
       '</div>' +
-      (list.length ? '<div class="history-list">' + items + '</div>'
+      (list.length ? groupsHtml
         : emptyState('📜', 'История пока пуста', 'Здесь появятся начисления, бонусы, обмены и последствия.'));
   }
 
@@ -4138,25 +4327,35 @@ const firebaseConfig = {
 
         if (!transaction.committed) continue;
 
-        const points = task.penaltyPoints || 0;
-        const text = task.penaltyText || '';
+        const consequencePoints = task.penaltyConsequencePoints || 0;
+        const extraPoints = task.penaltyPoints || 0;
+        const points = consequencePoints + extraPoints;
+        const consequenceTitle = task.penaltyConsequenceTitle || '';
+        const textParts = [];
+        if (task.penaltyConsequenceText) textParts.push(task.penaltyConsequenceText);
+        if (task.penaltyText && task.penaltyText !== task.penaltyConsequenceText) textParts.push(task.penaltyText);
+        const text = textParts.join(' · ');
         const child = snapshot.children[childId];
 
         if (points > 0) await adjustBalance(childId, -points, true);
-        const consequenceTitle = text || (points > 0 ? 'Штраф −' + points + ' 💎 за просрочку' : '');
-        if (consequenceTitle) {
+        const consequenceText = text || consequenceTitle || (points > 0 ? 'Штраф −' + points + ' 💎 за просрочку' : '');
+        if (consequenceText) {
           await app.backend.push('activeConsequences/' + childId, {
-            title: consequenceTitle,
-            source: 'Просрочено: ' + task.title,
+            title: consequenceText,
+            source: 'Просрочено: ' + task.title + (consequenceTitle && text ? ' · ' + consequenceTitle : ''),
             ts: Date.now()
           });
         }
+        const noteParts = [];
+        if (consequenceTitle) noteParts.push('Последствие: ' + consequenceTitle);
+        if (text && text !== consequenceTitle) noteParts.push(text);
+        if (!noteParts.length) noteParts.push('Срок выполнения истёк');
         await addHistoryEntry({
           kind: 'penalty',
           childId: childId,
           childName: child ? child.name : '',
           title: 'Просрочено: ' + task.title,
-          note: text || 'Срок выполнения истёк',
+          note: noteParts.join(' · '),
           points: points,
           emoji: '⏰',
           ts: Date.now()
@@ -4361,7 +4560,7 @@ const firebaseConfig = {
       '<p class="form-error" id="completeError" hidden></p>' +
       '<div class="modal-actions">' +
         '<button class="btn btn-ghost" type="button" data-cancel>Отмена</button>' +
-        '<button class="btn btn-green" type="button" id="submitReport">Отправить на проверку</button>' +
+        '<button class="btn btn-execute" type="button" id="submitReport">Отправить на проверку</button>' +
       '</div>'
     );
 
@@ -4828,6 +5027,14 @@ const firebaseConfig = {
       : '';
     const bonusSelectValue = bonuses.length ? bonuses[0].id : '__custom__';
 
+    const rules = familyConsequences();
+    const consequenceOptions = '<option value="">Без последствия</option>' + rules.map(function (rule) {
+      const details = [];
+      if (rule.points > 0) details.push('−' + rule.points + ' 💎');
+      if (rule.text) details.push(rule.text);
+      return '<option value="' + rule.id + '">' + esc(rule.title) + (details.length ? ' · ' + esc(details.join(' · ')) : '') + '</option>';
+    }).join('');
+
     const overlay = openModal(
       '<form id="taskForm" novalidate>' +
         '<h2 class="modal-title">Новое дело</h2>' +
@@ -4890,11 +5097,14 @@ const firebaseConfig = {
 
         '<div class="form-section">' +
           '<h3 class="form-section-title">Последствия за просрочку</h3>' +
-          '<div class="two-col">' +
-            '<label class="field"><span class="field-label">Списать баллов</span><input class="field-input" type="number" name="penaltyPoints" inputmode="numeric" min="0" max="999" value="0"></label>' +
-            '<label class="field"><span class="field-label">Текст ограничения</span><input class="field-input" type="text" name="penaltyText" maxlength="120" placeholder="Например, без гаджетов"></label>' +
-          '</div>' +
-          '<p class="day-rule">Можно указать оба варианта. Штраф применится один раз при просрочке.</p>' +
+          '<label class="field"><span class="field-label">Последствие из списка</span><select class="field-input" name="penaltyConsequence">' + consequenceOptions + '</select></label>' +
+          '<p class="day-rule" id="penaltyConsequenceHint">' +
+            (rules.length
+              ? 'Можно выбрать правило и/или дополнительно списать баллы — они суммируются.'
+              : 'На вкладке «Последствия» пока нет правил. Можно указать только списание баллов.') +
+          '</p>' +
+          '<label class="field" style="margin:10px 0 0"><span class="field-label">Дополнительно списать баллов</span><input class="field-input" type="number" name="penaltyPoints" inputmode="numeric" min="0" max="999" value="0"></label>' +
+          '<p class="day-rule">Штраф и выбранное последствие применятся один раз при просрочке.</p>' +
         '</div>' +
 
         '<p class="form-error" id="taskError" hidden></p>' +
@@ -4987,6 +5197,24 @@ const firebaseConfig = {
       });
     }
 
+    const consequenceSelect = form.elements.namedItem('penaltyConsequence');
+    const consequenceHint = overlay.querySelector('#penaltyConsequenceHint');
+    consequenceSelect.addEventListener('change', function () {
+      const rule = app.family.consequences[consequenceSelect.value];
+      if (!rules.length) {
+        consequenceHint.textContent = 'На вкладке «Последствия» пока нет правил. Можно указать только списание баллов.';
+        return;
+      }
+      if (!rule) {
+        consequenceHint.textContent = 'Можно выбрать правило и/или дополнительно списать баллы — они суммируются.';
+        return;
+      }
+      const bits = [];
+      if (rule.points > 0) bits.push('−' + rule.points + ' 💎');
+      if (rule.text) bits.push(rule.text);
+      consequenceHint.textContent = 'Правило «' + rule.title + '»' + (bits.length ? ': ' + bits.join(' · ') : '') + '. Дополнительные баллы суммируются.';
+    });
+
     const kindSwitch = overlay.querySelector('#kindSwitch');
     const onceBox = overlay.querySelector('#onceBox');
     const regularBox = overlay.querySelector('#regularBox');
@@ -5038,7 +5266,8 @@ const firebaseConfig = {
       const assignee = form.elements.namedItem('assignee').value;
       const requirePhoto = form.elements.namedItem('requirePhoto').checked;
       const penaltyPoints = Number(form.elements.namedItem('penaltyPoints').value);
-      const penaltyText = form.elements.namedItem('penaltyText').value.trim();
+      const consequenceId = form.elements.namedItem('penaltyConsequence').value;
+      const consequence = consequenceId ? app.family.consequences[consequenceId] : null;
 
       if (!title) {
         errorEl.textContent = 'Введите название дела.';
@@ -5047,7 +5276,13 @@ const firebaseConfig = {
       }
 
       if (!isFinite(penaltyPoints) || Math.round(penaltyPoints) !== penaltyPoints || penaltyPoints < 0 || penaltyPoints > MAX_POINTS) {
-        errorEl.textContent = 'Штраф — целое число от 0 до 999.';
+        errorEl.textContent = 'Дополнительное списание — целое число от 0 до 999.';
+        errorEl.hidden = false;
+        return;
+      }
+
+      if (consequenceId && !consequence) {
+        errorEl.textContent = 'Это последствие уже удалено. Выберите другое.';
         errorEl.hidden = false;
         return;
       }
@@ -5135,7 +5370,11 @@ const firebaseConfig = {
         weekdays: weekdays,
         time: time,
         penaltyPoints: penaltyPoints,
-        penaltyText: penaltyText,
+        penaltyText: '',
+        penaltyConsequenceId: consequence ? consequence.id : null,
+        penaltyConsequenceTitle: consequence ? consequence.title : '',
+        penaltyConsequenceText: consequence ? consequence.text : '',
+        penaltyConsequencePoints: consequence ? consequence.points : 0,
         createdAt: Date.now(),
         states: {}
       };
