@@ -3913,29 +3913,24 @@ const firebaseConfig = {
     }
     const bonuses = familyBonuses();
     const earned = historyList().filter(function (h) {
-      return (h.kind === 'bonus' || h.kind === 'spend') && h.childId === child.id;
+      return (h.kind === 'bonus' || h.kind === 'spend') && h.childId === child.id && !h.issued;
     });
 
     const earnedBox = earned.length
       ? '<div class="earned-box">' +
           '<div class="earned-head">' +
             '<h2 class="earned-title">🎁 Полученные бонусы</h2>' +
-            '<p class="earned-sub">' + (app.role === 'parent' ? 'Отметьте, когда приз выдан ребёнку.' : 'Статус выдачи твоих призов.') + '</p>' +
+            '<p class="earned-sub">' + (app.role === 'parent' ? 'Отметьте, когда приз выдан ребёнку — запись уйдёт в Историю.' : 'Призы, ожидающие выдачи.') + '</p>' +
           '</div>' +
           '<div class="bonus-history-list">' + earned.map(function (h) {
             const isPurchase = h.kind === 'spend';
             const source = isPurchase
               ? 'Куплен за ' + h.points + ' 💎'
               : (h.note || 'Заработан за дело');
-            let action = '';
-            if (app.role === 'parent') {
-              action = h.issued
-                ? '<span class="bonus-issued">✓ Выдан</span>'
-                : '<button class="btn btn-sm btn-outline-gold bonus-issue-btn" type="button" data-action="mark-bonus-issued" data-history="' + h.id + '">Отметить выдачу</button>';
-            } else {
-              action = '<span class="bonus-status ' + (h.issued ? 'bonus-issued' : 'bonus-pending') + '">' + (h.issued ? 'Выдан' : 'Ждёт выдачи') + '</span>';
-            }
-            return '<div class="bonus-history-item' + (h.issued ? ' is-issued' : '') + '">' +
+            const action = app.role === 'parent'
+              ? '<button class="btn btn-sm btn-outline-gold bonus-issue-btn" type="button" data-action="mark-bonus-issued" data-history="' + h.id + '">Отметить выдачу</button>'
+              : '<span class="bonus-status bonus-pending">Ждёт выдачи</span>';
+            return '<div class="bonus-history-item">' +
               '<div class="bonus-history-icon" aria-hidden="true">' + esc(h.emoji) + '</div>' +
               '<div class="bonus-history-body">' +
                 '<div class="bonus-history-title">' + esc(h.title) + '</div>' +
@@ -4987,7 +4982,7 @@ const firebaseConfig = {
       issued: true,
       issuedAt: Date.now()
     });
-    showToast('Приз отмечен как выдан 🎁');
+    showToast('Приз выдан — запись сохранена в Истории.');
   }
 
   function openBonusForm() {
