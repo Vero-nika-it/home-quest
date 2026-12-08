@@ -1157,6 +1157,7 @@
 
   .task-photos {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 10px;
   }
@@ -2182,6 +2183,25 @@
     margin-top: 9px;
   }
 
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    gap: 7px;
+  }
+
+  .preview-grid .preview-card img {
+    height: 100px;
+    max-height: none;
+  }
+
+  .preview-grid .preview-remove {
+    top: 4px;
+    right: 4px;
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+
   .photo-preview:empty { display: none; }
 
   .preview-card {
@@ -2486,7 +2506,7 @@
 
 <div id="modalRoot"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<input id="photoInput" type="file" accept="image/*" class="offscreen-file" tabindex="-1">
+<input id="photoInput" type="file" accept="image/*" multiple class="offscreen-file" tabindex="-1">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
@@ -2532,6 +2552,7 @@ const firebaseConfig = {
   const FAMILIES_KEY = 'lzt_families_v1';
   const SESSION_KEY = 'lzt_session_v1';
   const MAX_POINTS = 999;
+  const MAX_PHOTOS = 10;
   const MAX_PHOTO_BYTES = 80000;
   const PHOTO_MAX_SIDE = 600;
   const PHOTO_QUALITY = 0.65;
@@ -2579,6 +2600,34 @@ const firebaseConfig = {
 
   function isPhoto(value) {
     return typeof value === 'string' && value.indexOf('data:image/') === 0 && value.length > 30;
+  }
+
+  function normalizePhotoList(value, legacy) {
+    let source = [];
+    if (Array.isArray(value)) {
+      source = value.slice();
+    } else if (value && typeof value === 'object') {
+      source = Object.keys(value).sort(function (a, b) {
+        const na = Number(a);
+        const nb = Number(b);
+        if (isFinite(na) && isFinite(nb)) return na - nb;
+        return String(a).localeCompare(String(b));
+      }).map(function (key) { return value[key]; });
+    }
+    const list = [];
+    for (let i = 0; i < source.length && list.length < MAX_PHOTOS; i += 1) {
+      if (isPhoto(source[i])) list.push(source[i]);
+    }
+    if (!list.length && isPhoto(legacy)) list.push(legacy);
+    return list;
+  }
+
+  function taskExamplePhotos(task) {
+    return normalizePhotoList(task && task.examplePhotos, task && task.examplePhoto);
+  }
+
+  function stateReportPhotos(state) {
+    return normalizePhotoList(state && state.reportPhotos, state && state.reportPhoto);
   }
 
   function normalizeCode(value) {
@@ -2831,6 +2880,7 @@ const firebaseConfig = {
     return {
       status: allowed.indexOf(st.status) >= 0 ? st.status : 'Active',
       deadline: isFinite(Number(st.deadline)) && Number(st.deadline) > 0 ? Number(st.deadline) : null,
+      reportPhotos: normalizePhotoList(st.reportPhotos, st.reportPhoto),
       reportPhoto: isPhoto(st.reportPhoto) ? st.reportPhoto : null,
       penaltyApplied: Boolean(st.penaltyApplied),
       lastResetDate: typeof st.lastResetDate === 'string' ? st.lastResetDate : '',
@@ -2853,6 +2903,7 @@ const firebaseConfig = {
       title: typeof t.title === 'string' && t.title.trim() ? t.title.trim().slice(0, 100) : 'Дело',
       description: typeof t.description === 'string' ? t.description.slice(0, 400) : '',
       emoji: typeof t.emoji === 'string' && t.emoji ? t.emoji.slice(0, 8) : '🗒️',
+      examplePhotos: normalizePhotoList(t.examplePhotos, t.examplePhoto),
       examplePhoto: isPhoto(t.examplePhoto) ? t.examplePhoto : null,
       requirePhoto: Boolean(t.requirePhoto),
       assignee: t.assignee === 'all' ? 'all' : String(t.assignee || ''),
@@ -3193,6 +3244,7 @@ const firebaseConfig = {
       return {
         status: 'Active',
         deadline: task.deadline || null,
+        reportPhotos: [],
         reportPhoto: null,
         penaltyApplied: false,
         lastResetDate: todayStr(new Date(now)),
@@ -3212,6 +3264,7 @@ const firebaseConfig = {
     return {
       status: 'Active',
       deadline: deadline,
+      reportPhotos: [],
       reportPhoto: null,
       penaltyApplied: false,
       lastResetDate: todayStr(date),
@@ -3458,13 +3511,15 @@ const firebaseConfig = {
   /* ============================================================
      Фото: выбор, сжатие, просмотр
      ============================================================ */
-  function pickImageFile() {
+  function pickImageFiles() {
     return new Promise(function (resolve) {
       photoInput.value = '';
       photoInput.onchange = function () {
-        const file = photoInput.files && photoInput.files[0];
+        const files = Array.prototype.slice.call(photoInput.files || []).filter(function (file) {
+          return file && file.type && file.type.indexOf('image/') === 0;
+        });
         photoInput.onchange = null;
-        resolve(file || null);
+        resolve(files);
       };
       photoInput.click();
     });
@@ -3543,13 +3598,17 @@ const firebaseConfig = {
 
   function photoButtonsForTask(task, child) {
     const st = task.states[child.id];
+    const examples = taskExamplePhotos(task);
+    const reports = stateReportPhotos(st);
     let html = '';
-    if (task.examplePhoto) {
-      html += '<button class="photo-thumb" type="button" data-action="view-photo" data-task="' + task.id + '" data-kind="example" aria-label="Посмотреть фото-пример"><img src="' + esc(task.examplePhoto) + '" alt="Пример"><span>Пример</span></button>';
-    }
-    if (st && st.reportPhoto) {
-      html += '<button class="photo-thumb" type="button" data-action="view-photo" data-task="' + task.id + '" data-kind="report" data-child="' + child.id + '" aria-label="Посмотреть фотоотчёт"><img src="' + esc(st.reportPhoto) + '" alt="Отчёт"><span>Фотоотчёт</span></button>';
-    }
+    examples.forEach(function (src, index) {
+      const label = examples.length > 1 ? 'Пример ' + (index + 1) : 'Пример';
+      html += '<button class="photo-thumb" type="button" data-action="view-photo" data-task="' + task.id + '" data-kind="example" data-index="' + index + '" aria-label="Посмотреть фото-пример ' + (index + 1) + '"><img src="' + esc(src) + '" alt="' + label + '"><span>' + label + '</span></button>';
+    });
+    reports.forEach(function (src, index) {
+      const label = reports.length > 1 ? 'Фотоотчёт ' + (index + 1) : 'Фотоотчёт';
+      html += '<button class="photo-thumb" type="button" data-action="view-photo" data-task="' + task.id + '" data-kind="report" data-child="' + child.id + '" data-index="' + index + '" aria-label="Посмотреть фотоотчёт ' + (index + 1) + '"><img src="' + esc(src) + '" alt="' + label + '"><span>' + label + '</span></button>';
+    });
     return html ? '<div class="task-photos">' + html + '</div>' : '';
   }
 
@@ -3805,6 +3864,7 @@ const firebaseConfig = {
     if (!state) return '';
     const status = state.status;
     const isParent = app.role === 'parent';
+    const reportCount = stateReportPhotos(state).length;
     const canComplete = !isParent && status === 'Active' && (task.kind === 'once' || task.weekdays.indexOf(weekdayMon1(new Date())) !== -1);
 
     let actions = '';
@@ -3832,7 +3892,7 @@ const firebaseConfig = {
       } else if (status === 'Active') {
         actions = '<div class="task-note">Сегодня это дело не по расписанию.</div>';
       } else if (status === 'Pending') {
-        actions = '<div class="task-note task-note--pending">⏳ На проверке у родителей' + (state.reportPhoto ? ' · фото прикреплено' : '') + '</div>';
+        actions = '<div class="task-note task-note--pending">⏳ На проверке у родителей' + (reportCount ? ' · фото: ' + reportCount : '') + '</div>';
       } else if (status === 'Overdue') {
         actions = '<div class="task-note task-note--overdue">⏰ Срок истёк. Попроси родителя продлить или снять дело.</div>';
       } else if (status === 'Approved') {
@@ -4542,6 +4602,7 @@ const firebaseConfig = {
         updates['tasks/' + id + '/states/' + childId] = {
           status: 'Active',
           deadline: timeOnDate(now, task.time),
+          reportPhotos: [],
           reportPhoto: null,
           penaltyApplied: false,
           lastResetDate: today,
@@ -4604,6 +4665,7 @@ const firebaseConfig = {
       if (!state || state.status !== 'Pending') return undefined;
       return Object.assign({}, state, {
         status: 'Active',
+        reportPhotos: [],
         reportPhoto: null,
         completedAt: null
       });
@@ -4708,7 +4770,7 @@ const firebaseConfig = {
     const state = task.states[child.id];
     if (!state || state.status !== 'Active') return;
 
-    let photo = null;
+    let reportPhotos = stateReportPhotos(state).slice();
     let busy = false;
 
     const overlay = openModal(
@@ -4716,8 +4778,8 @@ const firebaseConfig = {
       '<h2 class="modal-title">' + esc(task.title) + '</h2>' +
       '<p class="modal-sub">' + (task.requirePhoto ? 'Родитель просит фотоотчёт. Без фото отправить не получится.' : 'Приложите фото результата, если хотите показать, как всё получилось.') + '</p>' +
       '<div class="photo-upload">' +
-        '<button class="btn btn-outline-gold" type="button" id="attachReport">📷 Прикрепить фото результата</button>' +
-        '<p class="photo-upload-note">Можно снять на камеру или выбрать из галереи. Фото сожмётся автоматически.</p>' +
+        '<button class="btn btn-outline-gold" type="button" id="attachReport">📷 Добавить фото (0/10)</button>' +
+        '<p class="photo-upload-note">Можно выбрать несколько фото сразу или добавлять по одному. До 10 фото, сжатие автоматическое.</p>' +
         '<div class="photo-preview" id="reportPreview"></div>' +
       '</div>' +
       '<p class="form-error" id="completeError" hidden></p>' +
@@ -4732,52 +4794,79 @@ const firebaseConfig = {
     const submitBtn = overlay.querySelector('#submitReport');
     const errorEl = overlay.querySelector('#completeError');
 
-    function renderPreview() {
-      if (!photo) {
-        preview.innerHTML = '';
-        attachBtn.textContent = '📷 Прикрепить фото результата';
+    function updateAttachButton() {
+      if (busy) return;
+      if (reportPhotos.length >= MAX_PHOTOS) {
+        attachBtn.disabled = true;
+        attachBtn.textContent = 'Добавлено 10 из 10';
         return;
       }
-      attachBtn.textContent = '📷 Заменить фото';
-      preview.innerHTML = '<div class="preview-card"><img src="' + esc(photo) + '" alt="Фотоотчёт"><button class="preview-remove" type="button" id="removeReport" aria-label="Убрать фото">✕</button></div>' +
-        '<p class="preview-status">Фото готово · ' + Math.round(photo.length * 0.75 / 1024) + ' КБ</p>';
-      const removeBtn = preview.querySelector('#removeReport');
-      if (removeBtn) {
-        removeBtn.addEventListener('click', function () {
-          photo = null;
-          renderPreview();
-        });
-      }
+      attachBtn.disabled = false;
+      attachBtn.textContent = '📷 Добавить фото (' + reportPhotos.length + '/10)';
     }
 
-    attachBtn.addEventListener('click', async function () {
+    function renderReportPreview() {
+      if (!reportPhotos.length) {
+        preview.innerHTML = '';
+      } else {
+        preview.innerHTML = '<div class="preview-grid">' + reportPhotos.map(function (photo, index) {
+          return '<div class="preview-card"><img src="' + esc(photo) + '" alt="Фотоотчёт ' + (index + 1) + '"><button class="preview-remove" type="button" data-remove-photo="' + index + '" aria-label="Убрать фото ' + (index + 1) + '">✕</button></div>';
+        }).join('') + '</div>' +
+          '<p class="preview-status">' + reportPhotos.length + ' из ' + MAX_PHOTOS + ' фото · сжаты автоматически</p>';
+      }
+      updateAttachButton();
+    }
+
+    preview.addEventListener('click', function (event) {
+      const btn = event.target.closest('[data-remove-photo]');
+      if (!btn) return;
+      const index = Number(btn.dataset.removePhoto);
+      if (!isFinite(index) || index < 0 || index >= reportPhotos.length) return;
+      reportPhotos.splice(index, 1);
+      errorEl.hidden = true;
+      renderReportPreview();
+    });
+
+    async function addReportPhotos() {
       if (busy) return;
-      const file = await pickImageFile();
-      if (!file) return;
+      const files = await pickImageFiles();
+      if (!files.length) return;
+      const remaining = MAX_PHOTOS - reportPhotos.length;
+      if (!remaining) {
+        showToast('Можно добавить не больше 10 фото.');
+        return;
+      }
+      const selected = files.slice(0, remaining);
+      if (files.length > remaining) showToast('Добавлено ' + remaining + ' фото из ' + files.length + ' — максимум 10.');
       busy = true;
       attachBtn.disabled = true;
-      attachBtn.textContent = 'Сжимаю фото…';
-      try {
-        const compressed = await compressImage(file);
-        photo = compressed;
-        errorEl.hidden = true;
-        renderPreview();
-      } catch (error) {
-        console.warn(error);
-        showToast('Не удалось обработать фото. Попробуйте другое.');
-        renderPreview();
-      } finally {
-        busy = false;
-        attachBtn.disabled = false;
+      let failed = 0;
+      for (let i = 0; i < selected.length; i += 1) {
+        attachBtn.textContent = 'Сжимаю ' + (i + 1) + ' из ' + selected.length + '…';
+        try {
+          const compressed = await compressImage(selected[i]);
+          reportPhotos.push(compressed);
+          errorEl.hidden = true;
+          renderReportPreview();
+        } catch (error) {
+          failed += 1;
+          console.warn(error);
+        }
       }
-    });
+      busy = false;
+      renderReportPreview();
+      if (failed) showToast('Не удалось обработать ' + failed + ' фото. Попробуйте другие.');
+    }
+
+    attachBtn.addEventListener('click', addReportPhotos);
+    renderReportPreview();
 
     overlay.querySelector('[data-cancel]').addEventListener('click', function () { closeModal(); });
 
     submitBtn.addEventListener('click', async function () {
       if (busy) return;
-      if (task.requirePhoto && !photo) {
-        errorEl.textContent = 'Нужно прикрепить фотоотчёт — так просил родитель.';
+      if (task.requirePhoto && !reportPhotos.length) {
+        errorEl.textContent = 'Нужно прикрепить хотя бы одно фото — так просил родитель.';
         errorEl.hidden = false;
         return;
       }
@@ -4789,7 +4878,8 @@ const firebaseConfig = {
           if (!current || current.status !== 'Active') return undefined;
           return Object.assign({}, current, {
             status: 'Pending',
-            reportPhoto: photo || null,
+            reportPhotos: reportPhotos.slice(),
+            reportPhoto: null,
             completedAt: Date.now()
           });
         });
@@ -5195,7 +5285,7 @@ const firebaseConfig = {
     defaultDeadline.setHours(18, 0, 0, 0);
 
     let emoji = TASK_EMOJIS[0];
-    let examplePhoto = null;
+    let examplePhotos = [];
     let rewardType = 'points';
     let kind = 'once';
     let penaltyMode = 'points';
@@ -5237,9 +5327,9 @@ const firebaseConfig = {
           }).join('') +
         '</div></div>' +
 
-        '<div class="field"><span class="field-label">Фото-пример (необязательно)</span>' +
-          '<div class="photo-upload"><button class="btn btn-outline-gold" type="button" id="pickExamplePhoto">📷 Добавить фото-пример</button>' +
-          '<p class="photo-upload-note">Покажите, как должно получиться: камера или галерея.</p><div class="photo-preview" id="examplePreview"></div></div>' +
+        '<div class="field"><span class="field-label">Фото-примеры (до 10)</span>' +
+          '<div class="photo-upload"><button class="btn btn-outline-gold" type="button" id="pickExamplePhoto">📷 Добавить фото-примеры (0/10)</button>' +
+          '<p class="photo-upload-note">Можно выбрать несколько фото сразу или добавлять по одному. До 10 фото, сжатие автоматическое.</p><div class="photo-preview" id="examplePreview"></div></div>' +
         '</div>' +
 
         '<label class="check-line"><input type="checkbox" name="requirePhoto"><span>Требовать фотоотчёт при сдаче</span></label>' +
@@ -5333,44 +5423,70 @@ const firebaseConfig = {
       });
     });
 
-    function renderExamplePreview() {
-      if (!examplePhoto) {
-        examplePreview.innerHTML = '';
-        pickExampleBtn.textContent = '📷 Добавить фото-пример';
+    function updateExampleButton() {
+      if (photoBusy) return;
+      if (examplePhotos.length >= MAX_PHOTOS) {
+        pickExampleBtn.disabled = true;
+        pickExampleBtn.textContent = 'Добавлено 10 из 10';
         return;
       }
-      pickExampleBtn.textContent = '📷 Заменить фото-пример';
-      examplePreview.innerHTML = '<div class="preview-card"><img src="' + esc(examplePhoto) + '" alt="Фото-пример"><button class="preview-remove" type="button" id="removeExample" aria-label="Убрать фото">✕</button></div>' +
-        '<p class="preview-status">Фото-пример готов</p>';
-      const removeBtn = examplePreview.querySelector('#removeExample');
-      if (removeBtn) {
-        removeBtn.addEventListener('click', function () {
-          examplePhoto = null;
-          renderExamplePreview();
-        });
-      }
+      pickExampleBtn.disabled = false;
+      pickExampleBtn.textContent = '📷 Добавить фото-примеры (' + examplePhotos.length + '/10)';
     }
+
+    function renderExamplePreview() {
+      if (!examplePhotos.length) {
+        examplePreview.innerHTML = '';
+      } else {
+        examplePreview.innerHTML = '<div class="preview-grid">' + examplePhotos.map(function (photo, index) {
+          return '<div class="preview-card"><img src="' + esc(photo) + '" alt="Фото-пример ' + (index + 1) + '"><button class="preview-remove" type="button" data-remove-example="' + index + '" aria-label="Убрать фото-пример ' + (index + 1) + '">✕</button></div>';
+        }).join('') + '</div>' +
+          '<p class="preview-status">' + examplePhotos.length + ' из ' + MAX_PHOTOS + ' фото · сжаты автоматически</p>';
+      }
+      updateExampleButton();
+    }
+
+    examplePreview.addEventListener('click', function (event) {
+      const btn = event.target.closest('[data-remove-example]');
+      if (!btn) return;
+      const index = Number(btn.dataset.removeExample);
+      if (!isFinite(index) || index < 0 || index >= examplePhotos.length) return;
+      examplePhotos.splice(index, 1);
+      errorEl.hidden = true;
+      renderExamplePreview();
+    });
 
     pickExampleBtn.addEventListener('click', async function () {
       if (photoBusy) return;
-      const file = await pickImageFile();
-      if (!file) return;
+      const files = await pickImageFiles();
+      if (!files.length) return;
+      const remaining = MAX_PHOTOS - examplePhotos.length;
+      if (!remaining) {
+        showToast('Можно добавить не больше 10 фото.');
+        return;
+      }
+      const selected = files.slice(0, remaining);
+      if (files.length > remaining) showToast('Добавлено ' + remaining + ' фото из ' + files.length + ' — максимум 10.');
       photoBusy = true;
       pickExampleBtn.disabled = true;
-      pickExampleBtn.textContent = 'Сжимаю фото…';
-      try {
-        examplePhoto = await compressImage(file);
-        errorEl.hidden = true;
-        renderExamplePreview();
-      } catch (error) {
-        console.warn(error);
-        showToast('Не удалось обработать фото. Попробуйте другое.');
-        renderExamplePreview();
-      } finally {
-        photoBusy = false;
-        pickExampleBtn.disabled = false;
+      let failed = 0;
+      for (let i = 0; i < selected.length; i += 1) {
+        pickExampleBtn.textContent = 'Сжимаю ' + (i + 1) + ' из ' + selected.length + '…';
+        try {
+          const compressed = await compressImage(selected[i]);
+          examplePhotos.push(compressed);
+          errorEl.hidden = true;
+          renderExamplePreview();
+        } catch (error) {
+          failed += 1;
+          console.warn(error);
+        }
       }
+      photoBusy = false;
+      renderExamplePreview();
+      if (failed) showToast('Не удалось обработать ' + failed + ' фото. Попробуйте другие.');
     });
+    updateExampleButton();
 
     const rewardSwitch = overlay.querySelector('#rewardSwitch');
     const pointsBox = overlay.querySelector('#pointsBox');
@@ -5620,7 +5736,8 @@ const firebaseConfig = {
         title: title,
         description: description,
         emoji: selectedEmoji,
-        examplePhoto: examplePhoto,
+        examplePhotos: examplePhotos.slice(),
+        examplePhoto: null,
         requirePhoto: requirePhoto,
         assignee: assignee,
         rewardType: rewardType,
@@ -5753,7 +5870,7 @@ const firebaseConfig = {
         closeOverdueTask(target.dataset.task, target.dataset.child);
         break;
       case 'view-photo':
-        viewTaskPhoto(target.dataset.task, target.dataset.kind, target.dataset.child);
+        viewTaskPhoto(target.dataset.task, target.dataset.kind, target.dataset.child, target.dataset.index);
         break;
       case 'add-bonus':
         openBonusForm();
@@ -5784,15 +5901,18 @@ const firebaseConfig = {
     }
   });
 
-  function viewTaskPhoto(taskId, kind, childId) {
+  function viewTaskPhoto(taskId, kind, childId, index) {
     const task = taskById(taskId);
     if (!task) return;
+    const photoIndex = clampInt(index, 0, MAX_PHOTOS - 1, 0);
     if (kind === 'example') {
-      if (task.examplePhoto) openPhotoViewer(task.examplePhoto);
+      const examples = taskExamplePhotos(task);
+      if (examples[photoIndex]) openPhotoViewer(examples[photoIndex]);
       return;
     }
     const state = childId ? task.states[childId] : null;
-    if (state && state.reportPhoto) openPhotoViewer(state.reportPhoto);
+    const reports = stateReportPhotos(state);
+    if (reports[photoIndex]) openPhotoViewer(reports[photoIndex]);
   }
 
   /* ============================================================
