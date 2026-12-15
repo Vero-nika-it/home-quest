@@ -1204,6 +1204,22 @@
     margin-top: 11px;
   }
 
+  .task-actions--three {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .task-actions--three .btn {
+    flex: 1 1 calc(33.333% - 4px);
+    min-width: 80px;
+    min-height: 40px;
+    padding: 0 4px;
+    font-size: 11.5px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
   .task-actions--column {
     flex-direction: column;
   }
@@ -1638,6 +1654,16 @@
 
   .history-group:last-child {
     margin-bottom: 0;
+  }
+
+  .date-range {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+  }
+
+  .date-range .field {
+    margin: 0;
   }
 
   .history-day {
@@ -2885,7 +2911,10 @@ const firebaseConfig = {
       penaltyApplied: Boolean(st.penaltyApplied),
       lastResetDate: typeof st.lastResetDate === 'string' ? st.lastResetDate : '',
       completedAt: isFinite(Number(st.completedAt)) ? Number(st.completedAt) : null,
-      approvedAt: isFinite(Number(st.approvedAt)) ? Number(st.approvedAt) : null
+      approvedAt: isFinite(Number(st.approvedAt)) ? Number(st.approvedAt) : null,
+      closedAt: isFinite(Number(st.closedAt)) ? Number(st.closedAt) : null,
+      rejectedAt: isFinite(Number(st.rejectedAt)) ? Number(st.rejectedAt) : null,
+      overdueAt: isFinite(Number(st.overdueAt)) ? Number(st.overdueAt) : null
     };
   }
 
@@ -3870,9 +3899,10 @@ const firebaseConfig = {
     let actions = '';
     if (isParent) {
       if (status === 'Pending') {
-        actions = '<div class="task-actions">' +
+        actions = '<div class="task-actions task-actions--three">' +
           '<button class="btn btn-green btn-flex" type="button" data-action="approve-task" data-task="' + task.id + '" data-child="' + child.id + '">Подтвердить</button>' +
-          '<button class="btn btn-outline-red btn-flex" type="button" data-action="reject-task" data-task="' + task.id + '" data-child="' + child.id + '">Отклонить</button>' +
+          '<button class="btn btn-outline-gold btn-flex" type="button" data-action="return-task" data-task="' + task.id + '" data-child="' + child.id + '">Вернуть</button>' +
+          '<button class="btn btn-outline-red btn-flex" type="button" data-action="decline-task" data-task="' + task.id + '" data-child="' + child.id + '">Отклонить</button>' +
         '</div>';
       } else if (status === 'Overdue') {
         actions = '<div class="task-actions">' +
@@ -3884,7 +3914,7 @@ const firebaseConfig = {
       } else if (status === 'Approved') {
         actions = '<div class="task-note task-note--approved">✅ Выполнено' + (task.rewardType === 'bonus' ? ' · бонус выдан' : ' · баллы начислены') + '</div>';
       } else {
-        actions = '<div class="task-note">Закрыто без начисления.</div>';
+        actions = '<div class="task-note">' + (state.rejectedAt ? 'Отклонено без начисления.' : 'Закрыто без начисления.') + '</div>';
       }
     } else {
       if (status === 'Active' && canComplete) {
@@ -3898,7 +3928,7 @@ const firebaseConfig = {
       } else if (status === 'Approved') {
         actions = '<div class="task-note task-note--approved">✅ Выполнено' + (task.rewardType === 'bonus' ? ' · бонус получен' : ' · +' + task.points + ' 💎') + '</div>';
       } else {
-        actions = '<div class="task-note">Дело закрыто родителем.</div>';
+        actions = '<div class="task-note">' + (state.rejectedAt ? 'Дело отклонено родителем.' : 'Дело закрыто родителем.') + '</div>';
       }
     }
 
@@ -4157,9 +4187,121 @@ const firebaseConfig = {
           '<h1 class="panel-title">История</h1>' +
           '<p class="panel-sub">' + (app.role === 'parent' ? 'Все события семьи' : 'Твои баллы и бонусы') + ' · ' + list.length + '</p>' +
         '</div>' +
+        (app.role === 'parent' && list.length ? '<button class="btn btn-ghost btn-sm" type="button" data-action="clear-history">🗑️ Очистить историю</button>' : '') +
       '</div>' +
       (list.length ? groupsHtml
         : emptyState('📜', 'История пока пуста', 'Здесь появятся начисления, бонусы, обмены и последствия.'));
+  }
+
+  function openClearHistoryForm() {
+    if (app.role !== 'parent') return;
+    const all = historyList();
+    if (!all.length) {
+      showToast('История пуста.');
+      return;
+    }
+    const minTs = Math.min.apply(null, all.map(function (h) { return h.ts; }));
+    const maxTs = Math.max.apply(null, all.map(function (h) { return h.ts; }));
+    const defaultFrom = todayStr(new Date(minTs));
+    const defaultTo = todayStr(new Date(Math.max(Date.now(), maxTs)));
+
+    const overlay = openModal(
+      '<form id="clearHistoryForm" novalidate>' +
+        '<div class="modal-emoji">🗑️</div>' +
+        '<h2 class="modal-title">Очистить историю</h2>' +
+        '<p class="modal-sub">Выберите период. Записи истории за него будут удалены. Баланс, каталог бонусов и дела не изменятся.</p>' +
+        '<div class="date-range">' +
+          '<label class="field"><span class="field-label">С</span><input class="field-input" type="date" name="from" value="' + defaultFrom + '"></label>' +
+          '<label class="field"><span class="field-label">По</span><input class="field-input" type="date" name="to" value="' + defaultTo + '"></label>' +
+        '</div>' +
+        '<p class="day-rule" id="clearHistoryCount"></p>' +
+        '<p class="form-error" id="clearHistoryError" hidden></p>' +
+        '<div class="modal-actions">' +
+          '<button class="btn btn-ghost" type="button" data-cancel>Отмена</button>' +
+          '<button class="btn btn-red" type="submit" id="clearHistorySubmit">Очистить</button>' +
+        '</div>' +
+      '</form>'
+    );
+
+    const form = overlay.querySelector('#clearHistoryForm');
+    const fromInput = form.elements.namedItem('from');
+    const toInput = form.elements.namedItem('to');
+    const countEl = overlay.querySelector('#clearHistoryCount');
+    const errorEl = overlay.querySelector('#clearHistoryError');
+    const submitBtn = overlay.querySelector('#clearHistorySubmit');
+
+    function parseDate(value, endOfDay) {
+      const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+      if (!parts) return null;
+      const year = Number(parts[1]);
+      const month = Number(parts[2]) - 1;
+      const day = Number(parts[3]);
+      const date = new Date(year, month, day, endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0, endOfDay ? 999 : 0);
+      if (date.getFullYear() !== year || date.getMonth() !== month || date.getDate() !== day) return null;
+      return date.getTime();
+    }
+
+    function collectRange() {
+      const fromTs = parseDate('' + fromInput.value, false);
+      const toTs = parseDate('' + toInput.value, true);
+      if (fromTs === null || toTs === null) return { error: 'Укажите даты начала и конца периода.' };
+      if (fromTs > toTs) return { error: 'Дата начала должна быть не позже даты конца.' };
+      const ids = Object.keys(app.family.history || {}).filter(function (id) {
+        const entry = app.family.history[id];
+        return entry && isFinite(Number(entry.ts)) && Number(entry.ts) >= fromTs && Number(entry.ts) <= toTs;
+      });
+      return { ids: ids };
+    }
+
+    function updateCount() {
+      const range = collectRange();
+      if (range.error) {
+        countEl.textContent = range.error;
+        submitBtn.disabled = true;
+        return;
+      }
+      countEl.textContent = range.ids.length
+        ? 'Будет удалено событий: ' + range.ids.length
+        : 'За выбранный период событий нет.';
+      submitBtn.disabled = range.ids.length === 0;
+    }
+
+    form.addEventListener('input', updateCount);
+    form.addEventListener('change', updateCount);
+    overlay.querySelector('[data-cancel]').addEventListener('click', function () { closeModal(); });
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      errorEl.hidden = true;
+      const range = collectRange();
+      if (range.error) {
+        errorEl.textContent = range.error;
+        errorEl.hidden = false;
+        return;
+      }
+      if (!range.ids.length) {
+        errorEl.textContent = 'За выбранный период событий нет.';
+        errorEl.hidden = false;
+        return;
+      }
+      const updates = {};
+      range.ids.forEach(function (id) { updates[id] = null; });
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Очищаю…';
+      try {
+        await app.backend.update('history', updates);
+        closeModal();
+        showToast('История очищена. Удалено записей: ' + range.ids.length + '.');
+      } catch (error) {
+        console.warn(error);
+        errorEl.textContent = 'Не удалось очистить историю. Проверьте соединение.';
+        errorEl.hidden = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Очистить';
+      }
+    });
+
+    updateCount();
   }
 
   /* ============================================================
@@ -4522,6 +4664,45 @@ const firebaseConfig = {
     });
   }
 
+  async function applyTaskPenalty(task, child, reason) {
+    if (!task || !child) return;
+    const declined = reason === 'declined';
+    const info = taskPenaltyInfo(task);
+    const points = info.total;
+    const consequenceTitle = info.title || '';
+    const text = info.text || '';
+
+    if (points > 0) await adjustBalance(child.id, -points, true);
+
+    const consequenceText = text || consequenceTitle || (points > 0
+      ? 'Штраф −' + points + ' 💎 ' + (declined ? 'за отклонение' : 'за просрочку')
+      : '');
+    if (consequenceText) {
+      await app.backend.push('activeConsequences/' + child.id, {
+        title: consequenceText,
+        source: (declined ? 'Отклонено: ' : 'Просрочено: ') + task.title + (consequenceTitle && text ? ' · ' + consequenceTitle : ''),
+        emoji: task.penaltyConsequenceEmoji || (declined ? '❌' : '⚠️'),
+        ts: Date.now()
+      });
+    }
+
+    const noteParts = [];
+    if (consequenceTitle) noteParts.push('Последствие: ' + consequenceTitle);
+    if (text && text !== consequenceTitle) noteParts.push(text);
+    if (!noteParts.length) noteParts.push(declined ? 'Работа не принята родителем' : 'Срок выполнения истёк');
+
+    await addHistoryEntry({
+      kind: 'penalty',
+      childId: child.id,
+      childName: child.name,
+      title: (declined ? 'Отклонено: ' : 'Просрочено: ') + task.title,
+      note: noteParts.join(' · '),
+      points: points,
+      emoji: declined ? '❌' : '⏰',
+      ts: Date.now()
+    });
+  }
+
   async function processOverdueTasks() {
     const now = Date.now();
     const snapshot = app.family;
@@ -4547,41 +4728,7 @@ const firebaseConfig = {
         });
 
         if (!transaction.committed) continue;
-
-        const consequencePoints = task.penaltyConsequencePoints || 0;
-        const extraPoints = task.penaltyPoints || 0;
-        const points = consequencePoints + extraPoints;
-        const consequenceTitle = task.penaltyConsequenceTitle || '';
-        const textParts = [];
-        if (task.penaltyConsequenceText) textParts.push(task.penaltyConsequenceText);
-        if (task.penaltyText && task.penaltyText !== task.penaltyConsequenceText) textParts.push(task.penaltyText);
-        const text = textParts.join(' · ');
-        const child = snapshot.children[childId];
-
-        if (points > 0) await adjustBalance(childId, -points, true);
-        const consequenceText = text || consequenceTitle || (points > 0 ? 'Штраф −' + points + ' 💎 за просрочку' : '');
-        if (consequenceText) {
-          await app.backend.push('activeConsequences/' + childId, {
-            title: consequenceText,
-            source: 'Просрочено: ' + task.title + (consequenceTitle && text ? ' · ' + consequenceTitle : ''),
-            emoji: task.penaltyConsequenceEmoji || '⚠️',
-            ts: Date.now()
-          });
-        }
-        const noteParts = [];
-        if (consequenceTitle) noteParts.push('Последствие: ' + consequenceTitle);
-        if (text && text !== consequenceTitle) noteParts.push(text);
-        if (!noteParts.length) noteParts.push('Срок выполнения истёк');
-        await addHistoryEntry({
-          kind: 'penalty',
-          childId: childId,
-          childName: child ? child.name : '',
-          title: 'Просрочено: ' + task.title,
-          note: noteParts.join(' · '),
-          points: points,
-          emoji: '⏰',
-          ts: Date.now()
-        });
+        await applyTaskPenalty(task, snapshot.children[childId], 'overdue');
       }
     }
   }
@@ -4660,14 +4807,16 @@ const firebaseConfig = {
     showToast(isBonus ? 'Бонус выдан: ' + (task.bonusTitle || '') : 'Начислено +' + task.points + ' 💎');
   }
 
-  async function rejectTask(taskId, childId) {
+  async function returnTask(taskId, childId) {
     const transaction = await app.backend.transaction('tasks/' + taskId + '/states/' + childId, function (state) {
       if (!state || state.status !== 'Pending') return undefined;
       return Object.assign({}, state, {
         status: 'Active',
         reportPhotos: [],
         reportPhoto: null,
-        completedAt: null
+        completedAt: null,
+        closedAt: null,
+        rejectedAt: null
       });
     });
     if (!transaction.committed) {
@@ -4675,6 +4824,57 @@ const firebaseConfig = {
       return;
     }
     showToast('Дело возвращено ребёнку на доработку.');
+  }
+
+  async function declineTask(taskId, childId) {
+    const task = taskById(taskId);
+    const child = childById(childId);
+    if (!task || !child) return;
+    const info = taskPenaltyInfo(task);
+    const parts = [];
+    if (info.total > 0) parts.push('спишется ' + info.total + ' 💎');
+    if (info.title) parts.push('последствие «' + info.title + '»');
+    else if (info.text) parts.push(info.text);
+    const message = '«' + task.title + '» будет закрыто без награды.' +
+      (info.has ? ' Сразу применятся последствия: ' + parts.join(', ') + '.' : ' Последствия не назначены.') +
+      ' Вернуть это решение будет нельзя.';
+    const confirmed = await showConfirm({
+      emoji: '❌',
+      title: 'Отклонить дело?',
+      message: message,
+      confirmText: 'Отклонить'
+    });
+    if (!confirmed) return;
+    const currentState = task.states[childId];
+    const alreadyPenalized = Boolean(currentState && currentState.penaltyApplied);
+    const transaction = await app.backend.transaction('tasks/' + taskId + '/states/' + childId, function (state) {
+      if (!state || state.status !== 'Pending') return undefined;
+      return Object.assign({}, state, {
+        status: 'Closed',
+        penaltyApplied: true,
+        rejectedAt: Date.now(),
+        closedAt: Date.now()
+      });
+    });
+    if (!transaction.committed) {
+      showToast('Это дело уже обработано.');
+      return;
+    }
+    if (!alreadyPenalized) {
+      await applyTaskPenalty(task, child, 'declined');
+    } else {
+      await addHistoryEntry({
+        kind: 'penalty',
+        childId: childId,
+        childName: child.name,
+        title: 'Отклонено: ' + task.title,
+        note: 'Работа не принята. Последствия уже применены ранее.',
+        points: 0,
+        emoji: '❌',
+        ts: Date.now()
+      });
+    }
+    showToast(alreadyPenalized ? 'Дело отклонено.' : 'Дело отклонено, последствия применены.');
   }
 
   async function deleteTask(taskId) {
@@ -5860,8 +6060,11 @@ const firebaseConfig = {
       case 'approve-task':
         approveTask(target.dataset.task, target.dataset.child);
         break;
-      case 'reject-task':
-        rejectTask(target.dataset.task, target.dataset.child);
+      case 'return-task':
+        returnTask(target.dataset.task, target.dataset.child);
+        break;
+      case 'decline-task':
+        declineTask(target.dataset.task, target.dataset.child);
         break;
       case 'extend-task':
         extendTask(target.dataset.task, target.dataset.child);
@@ -5883,6 +6086,9 @@ const firebaseConfig = {
         break;
       case 'mark-bonus-issued':
         markBonusIssued(target.dataset.history);
+        break;
+      case 'clear-history':
+        openClearHistoryForm();
         break;
       case 'add-consequence':
         openConsequenceForm();
